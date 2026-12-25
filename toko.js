@@ -13,7 +13,7 @@ const BARANG = [
   ["Tiket Nge-date", "🎟️", 4, -10, "Tanggalnya kamu yang pilih."]
 ];
 const troli = [];
-let rahasia = false;
+let rahasia = false, bayarPakai = "";
 
 const css = document.createElement("style");
 css.textContent = `
@@ -29,6 +29,8 @@ css.textContent = `
 #toko #t-act{background:#34c77b}
 #toko #t-act:disabled{background:#d6d5cd;cursor:default}
 #t-start{inset:0;margin:auto;width:min(330px,88vw);height:max-content;text-align:center;padding:18px}
+#t-tanya{left:0;right:0;top:25%;margin:auto;width:min(330px,88vw);height:230px;text-align:center;padding:16px;font-size:13px}
+#toko #t-tanya button{padding:10px 12px;margin:6px;transition:transform .15s}
 #toko #t-go{padding:12px 18px;background:#34c77b;margin-top:8px}`;
 document.head.append(css);
 
@@ -60,6 +62,7 @@ function selesai() {
   const last = list.lastElementChild;
   const baris = troli.map(b => "1x " + b[0] + " " + b[1]);
   if (rahasia) baris.push("1x Hati Emas (cuma buat kamu) 💛");
+  baris.push("Dibayar pakai " + bayarPakai);
   baris.forEach(t => {
     const row = document.createElement("div");
     row.className = "item-row";
@@ -74,6 +77,19 @@ function selesai() {
   document.body.style.overflow = "";
   scrollTo(0, 0);
   runPrintAnimation();
+  hujan();
+}
+
+// hujan hati dan kucing waktu struk keluar
+function hujan() {
+  for (let i = 0; i < 45; i++) {
+    const e = document.createElement("span");
+    e.textContent = ["💖", "💗", "🌸", "🐱", "✨"][i % 5];
+    e.style.cssText = `position:fixed;top:-40px;left:${Math.random() * 95}vw;font-size:${16 + Math.random() * 18}px;pointer-events:none;z-index:600`;
+    document.body.append(e);
+    e.animate([{ transform: "none" }, { transform: `translateY(${innerHeight + 80}px) rotate(${Math.random() * 360}deg)` }],
+      { duration: 2500 + Math.random() * 2500, delay: Math.random() * 1500, fill: "backwards" }).onfinish = () => e.remove();
+  }
 }
 
 if (!window.THREE) {
@@ -206,12 +222,75 @@ function mulai() {
 
   $("t-act").onclick = () => {
     if (!main || !dekat) return;
-    if (dekat === "kasir") return selesai();
+    if (dekat === "kasir") return bayar();
     if (dekat === hati) { rahasia = true; say("Kamu nemu hati emasnya! Jagain ya 💛"); }
-    else { troli.push(dekat.b); say(dekat.b[4]); }
+    else { troli.push(dekat.b); say(dekat.b[4]); bawaan.push(teks(dekat.b[1], 0.55, 0.55, pos.x, 3, pos.z)); }
+    ledakan(dekat.x, dekat.z);
     dekat.obj.visible = false;
     info();
   };
+
+  // kucing kotak yang ngikutin
+  const kucing = new T.Group();
+  box(0.45, 0.35, 0.7, "#f4a04c", 0, 0.38, 0, kucing);
+  box(0.5, 0.45, 0.4, "#f4a04c", 0, 0.7, 0.42, kucing);
+  [-0.16, 0.16].forEach(x => {
+    box(0.14, 0.18, 0.1, "#f4a04c", x, 1, 0.42, kucing);
+    box(0.08, 0.1, 0.04, "#2c2825", x, 0.75, 0.63, kucing);
+    [-0.22, 0.22].forEach(z => box(0.12, 0.22, 0.12, "#fcf9f2", x, 0.11, z, kucing));
+  });
+  box(0.08, 0.06, 0.04, "#e77c9b", 0, 0.62, 0.63, kucing);
+  const ekor = box(0.12, 0.55, 0.12, "#f4a04c", 0, 0.75, -0.38, kucing);
+  kucing.position.set(1.5, 0, 9);
+  scene.add(kucing);
+  const meong = teks("meong~ ♥", 1.8, 0.45, 0, 1.6, 0, "#e77c9b");
+
+  const bawaan = [], hatiTerbang = [];
+  function ledakan(x, z) {
+    for (let i = 0; i < 10; i++) {
+      const o = teks("💗", 0.4, 0.4, x, 1.8, z);
+      hatiTerbang.push({ o, vx: Math.random() * 3 - 1.5, vy: 1 + Math.random() * 2, vz: Math.random() * 3 - 1.5, umur: 1 });
+    }
+  }
+
+  // kuis di kasir sebelum struk keluar
+  function bayar() {
+    main = false;
+    Object.keys(tekan).forEach(k => tekan[k] = false);
+    const d = document.createElement("div");
+    d.className = "t-box";
+    d.id = "t-tanya";
+    root.append(d);
+    const tanya = (soal, pilihan) => {
+      d.innerHTML = `<p>${soal}</p>`;
+      pilihan.forEach(([label, aksi]) => {
+        const b = document.createElement("button");
+        b.textContent = label;
+        b.onclick = () => aksi(b);
+        d.append(b);
+      });
+      return d.querySelectorAll("button");
+    };
+    const metode = () => {
+      const pilih = v => () => { bayarPakai = v; selesai(); };
+      tanya("Kasir Tasya: Mau bayar pakai apa, Kak?", [
+        ["Senyuman 😊", pilih("senyuman 😊")],
+        ["Pelukan 🤗", pilih("pelukan 🤗")],
+        ["Uang 💵", b => { b.textContent = "Nggak laku 🙅‍♀️"; b.disabled = true; }]
+      ]);
+    };
+    let kabur = 0;
+    const tombol = tanya("Kasir Tasya: Sebelum bayar… kamu kangen aku nggak?", [
+      ["Kangen banget 🥺", metode],
+      ["Nggak", b => b.textContent = "Bohong 😤"]
+    ]);
+    const lari = () => {
+      if (kabur >= 5) { tombol[1].textContent = "Iya deh, kangen"; tombol[1].style.transform = ""; tombol[1].onclick = metode; return; }
+      kabur++;
+      tombol[1].style.transform = `translate(${kabur % 2 ? -90 : 60}px, ${kabur % 3 * 28}px)`;
+    };
+    tombol[1].onpointerenter = tombol[1].onpointerdown = lari;
+  }
 
   let arah = Math.PI, lalu = performance.now();
   const pos = aku.g.position, camPos = new T.Vector3(0, 6, 14);
@@ -237,6 +316,27 @@ function mulai() {
     camPos.lerp(new T.Vector3(pos.x - Math.sin(arah) * 5, 5, pos.z - Math.cos(arah) * 5), Math.min(1, dt * 5));
     cam.position.copy(camPos);
     cam.lookAt(pos.x, 1.5, pos.z);
+
+    // kucing mengejar, barang melayang di atas kepala
+    const dx = pos.x - kucing.position.x, dz = pos.z - kucing.position.z, j = Math.hypot(dx, dz);
+    if (j > 1.6) {
+      kucing.position.x += dx * dt * 1.8;
+      kucing.position.z += dz * dt * 1.8;
+      kucing.rotation.y = Math.atan2(dx, dz);
+    }
+    ekor.rotation.z = Math.sin(t / 250) * 0.4;
+    meong.position.set(kucing.position.x, 1.6, kucing.position.z);
+    meong.visible = t % 7000 < 1500;
+    bawaan.forEach((o, i) => o.position.set(pos.x, 2.75 + i * 0.45 + Math.sin(t / 200 + i) * 0.05, pos.z));
+    for (let i = hatiTerbang.length - 1; i >= 0; i--) {
+      const h = hatiTerbang[i];
+      h.umur -= dt;
+      h.o.position.x += h.vx * dt;
+      h.o.position.y += h.vy * dt;
+      h.o.position.z += h.vz * dt;
+      h.o.material.opacity = Math.max(0, h.umur);
+      if (h.umur <= 0) { scene.remove(h.o); hatiTerbang.splice(i, 1); }
+    }
 
     const jarak = o => Math.hypot(pos.x - o.x, pos.z - o.z);
     dekat = [...items, hati].filter(o => o.obj.visible && jarak(o) < 2.3).sort((a, b) => jarak(a) - jarak(b))[0] || null;
