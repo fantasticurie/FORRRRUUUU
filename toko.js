@@ -11,7 +11,7 @@ function bunyi(f, d = 0.05, tipe = "square", tunda = 0) {
   o.connect(g); g.connect(AC.destination);
   o.start(t); o.stop(t + d);
 }
-const belPintu = () => [988, 784, 988, 784].forEach((f, i) => bunyi(f, 0.5, "triangle", i * 0.28));
+const belPintu = () => [784, 988, 1175, 988, 1568].forEach((f, i) => bunyi(f, 0.45, "sine", i * 0.17));
 function ketik(el, teksnya) {
   clearInterval(el._i);
   const a = Array.from(teksnya);
@@ -24,13 +24,28 @@ function ketik(el, teksnya) {
   }, 40));
 }
 
+let dipungut = 0, foto = null;
+const P = {k:"#2a1a3e",r:"#ff3b3b",p:"#ffb3c7",s:"#ffc9a0",h:"#4a2a1a",b:"#2f6bff",g:"#14b866",y:"#ffd60a",w:"#fff"};
+function sprite(rows) {
+  const c = document.createElement("canvas"); c.width = rows[0].length * 8; c.height = rows.length * 8;
+  const x = c.getContext("2d");
+  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (P[ch]) { x.fillStyle = P[ch]; x.fillRect(i * 8, j * 8, 8, 8); } }));
+  return c;
+}
+const S = {
+  mpui: sprite([".rr......rr.","rpprrrrrrppr",".rrrrrrrrrr.",".rkwrrrrkwr.",".rrrpppprrr.",".rrrpkkprrr.","..rrrppprr..","..rrrrrrrr..",".rrrppppprr.",".rr.rrrr.rr.","...rr..rr..."]),
+  fairuz: sprite(["..hhhhhh..",".hhhhhhhh.",".hsssssh..",".sksssks..",".ssssssss.","..sskkss..",".bbbbbbbb.","sbbbbbbbbs","..bbbbbb..","..kk..kk.."]),
+  caca: sprite(["..hhhhhh..",".hhhhhhyy.",".hsssssshh",".hksssskh.",".hpsssspsh",".hsskksshh","hhggggggh.",".sggwwggs.","..gggggg..","..kk..kk.."])
+};
+const gambarSprite = (n, w) => `<img alt="${n}" width="${w}" style="image-rendering:pixelated" src="${S[n].toDataURL()}">`;
+
 function intro(mulaiBelanja) {
   const d = document.createElement("div");
   d.id = "t-intro";
   document.getElementById("toko").append(d);
   d.innerHTML = `<div class="judul">TASYA<br>MART</div>
     <div class="splash">Edisi kangen!</div>
-    <div class="teman">👦🏻 🧸 👧🏻</div>
+    <div class="teman">${gambarSprite("fairuz",80)} ${gambarSprite("mpui",96)} ${gambarSprite("caca",80)}</div>
     <button class="batu">▶ PLAY</button>`;
   d.querySelector("button").onclick = async () => {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
@@ -38,97 +53,97 @@ function intro(mulaiBelanja) {
     d.innerHTML = `<div class="kartu"><h3>📜 Petunjuk</h3><p></p><button class="batu" hidden>Gas berangkat! 🚗</button></div>`;
     const b = d.querySelector("button");
     b.onclick = () => jalan(d, mulaiBelanja);
-    await ketik(d.querySelector("p"), "Pemain: Fairuz 👦🏻 dan Caca 👧🏻, ditemani Mpui si beruang merah 🧸\n\n1. Nyetir ke Tasya Mart pakai ◀ ▶.\n2. Di toko, jalan pakai panah. Masukkan minimal 3 barang ke tas.\n3. Cari hati emas yang ngumpet.\n4. Bayar ke Kasir Caca, lalu simpan struknya.");
+    await ketik(d.querySelector("p"), "Pemain: Fairuz 👦🏻 dan Caca 👧🏻, ditemani Mpui si beruang merah 🧸\n\n1. Nyetir ke Tasya Mart pakai ◀ ▶. Ambil hati, hindari mobil lain.\n2. Di toko, jalan pakai panah. Masukkan minimal 3 barang ke tas.\n3. Cari hati emas yang ngumpet.\n4. Bayar ke Kasir Caca, lalu simpan struknya.");
     b.hidden = false;
   };
 }
 
 function jalan(d, selesaiJalan) {
-  d.innerHTML = `<canvas></canvas><div class="setir"><button class="batu">◀</button><button class="batu">▶</button></div>`;
-  const c = d.querySelector("canvas"), g = c.getContext("2d");
-  const W = c.width = innerWidth, H = c.height = innerHeight;
-  const L = Math.min(W * 0.8, 360), kiri = (W - L) / 2, jalur = i => kiri + L / 6 + i * L / 3;
-  let saya = 1, x = jalur(1), waktu = 0, lain = [], jeda = 0, lalu = performance.now(), tiba = false;
-  const pindah = n => saya = Math.max(0, Math.min(2, saya + n));
+  d.innerHTML = `<canvas width="300" height="420" style="position:static;width:min(300px,82vw);height:auto;border:3px solid #2a1a3e"></canvas><div class="kartu"><p></p></div><div style="display:flex;gap:40px"><button class="batu">◀</button><button class="batu">▶</button></div>`;
+  const x = d.querySelector("canvas").getContext("2d"), p = d.querySelector("p"), say = t => ketik(p, t);
+  let lane = 1, dist = 0, benda = [], spawn = 0, wait = 0, lit = false, hit = 0, lalu = performance.now();
+  dipungut = 0;
+  const pindah = n => { lane = Math.max(0, Math.min(2, lane + n)); bunyi(300, 0.06); };
   d.querySelectorAll("button").forEach((b, i) => b.onclick = () => pindah(i ? 1 : -1));
   const tombol = e => { if (e.key === "ArrowLeft") pindah(-1); if (e.key === "ArrowRight") pindah(1); };
   addEventListener("keydown", tombol);
-  const emo = (e, px, py, u) => { g.font = u + "px serif"; g.textAlign = "center"; g.fillText(e, px, py); };
-  const kotak = (w, px, py, pw, ph) => { g.fillStyle = w; g.fillRect(px, py, pw, ph); };
-  function gambar(t) {
-    if (!c.isConnected) return;
-    const dt = Math.min((t - lalu) / 1000, 0.05);
-    lalu = t; waktu += dt; jeda -= dt;
-    const geser = tiba ? 0 : (waktu * 320) % 80;
-    kotak("#3ddc5a", 0, 0, W, H);
-    for (let y = -80; y < H; y += 160) { emo("🌳", kiri / 2, y + geser * 2, 34); emo("🌷", W - kiri / 2, y + 80 + geser * 2, 30); }
-    kotak("#4a4a68", kiri, 0, L, H);
-    for (let y = -80; y < H; y += 80) { kotak("#ffe600", kiri + L / 3 - 3, y + geser, 6, 40); kotak("#ffe600", kiri + L * 2 / 3 - 3, y + geser, 6, 40); }
-    if (!tiba && jeda <= 0) { jeda = 0.9; lain.push({ j: Math.random() * 3 | 0, y: -40, e: ["🚌", "🚕", "🛵", "🚚"][Math.random() * 4 | 0] }); }
-    lain.forEach(m => {
-      m.y += 230 * dt; emo(m.e, jalur(m.j), m.y, 46);
-      if (!m.kena && m.j === saya && Math.abs(m.y - (H - 190)) < 45) { m.kena = 1; bunyi(330, 0.15); bunyi(330, 0.2, "square", 0.2); }
-    });
-    lain = lain.filter(m => m.y < H + 60);
-    x += (jalur(saya) - x) * Math.min(1, dt * 12);
-    kotak("#ff3d94", x - 30, H - 230, 60, 90);
-    kotak("#9ff3ff", x - 22, H - 215, 44, 24);
-    [-36, 26].forEach(px => { kotak("#222", x + px, H - 220, 10, 24); kotak("#222", x + px, H - 172, 10, 24); });
-    emo("🧸", x, H - 158, 24);
-    g.fillStyle = "#fff"; g.font = "bold 14px Silkscreen, monospace"; g.fillText("Fairuz & Caca", x, H - 120);
-    emo(tiba ? "Sampai! 🎉" : "Tasya Mart " + Math.max(0, Math.ceil(12 - waktu) * 50) + " m", W / 2, 34, 20);
-    if (waktu > 12 && !tiba) {
-      tiba = true; lain = [];
-      removeEventListener("keydown", tombol);
-      const toko = document.createElement("div");
-      toko.className = "kartu";
-      toko.innerHTML = `<div class="atap">TASYA MART</div><div style="font-size:54px">🏪🚪🧸</div><p></p><button class="batu">Masuk toko 🔔</button>`;
-      d.querySelector(".setir").remove();
-      d.append(toko);
-      const b = toko.querySelector("button");
-      b.onclick = async () => {
-        b.remove(); belPintu();
-        await ketik(toko.querySelector("p"), "Selamat datang di Tasya Mart! Selamat belanja, Kak Fairuz 💖");
-        setTimeout(() => { d.remove(); selesaiJalan(); }, 1200);
-      };
+  const box = (w, a, b, pw, ph) => { x.fillStyle = w; x.fillRect(a, b, pw, ph); };
+  const car = (a, b, w) => { box(P.k,a-28,b+8,56,18); box(P.k,a-28,b+48,56,18); box(P.k,a-23,b-3,46,80); box(w,a-20,b,40,74); box("#bdf0ff",a-15,b+16,30,18); box(P.y,a-16,b+2,8,6); box(P.y,a+8,b+2,8,6); };
+  say("Mpui: Sabuk pengaman dulu. Aku sudah, walau kependekan.");
+  (function frame(now) {
+    const k = Math.max(0, Math.min(3, (now - lalu) / 16.7)); lalu = now;
+    if (!lit && dist >= 50) { lit = true; wait = 200; say("Mpui: Lampu merah. Waktu yang pas buat pura-pura nggak saling lirik."); }
+    if (wait > 0) { wait -= k; if (wait <= 0) { bunyi(880, 0.2); say("Lampu hijau. Tasya Mart sudah dekat."); } }
+    else {
+      dist = Math.min(100, dist + 0.09 * k); spawn -= k; hit -= k;
+      if (spawn <= 0 && dist < 88) { spawn = 55; benda.push({ l: Math.random() * 3 | 0, y: -90, h: Math.random() < 0.4 }); }
+      benda.forEach(o => {
+        o.y += 3.6 * k;
+        if (!o.done && o.l === lane && o.y > (o.h ? 300 : 250) && o.y < 390) {
+          o.done = 1;
+          if (o.h) { dipungut++; bunyi(1046, 0.12); }
+          else if (hit <= 0) { hit = 60; bunyi(90, 0.3); say("Mpui: Itu mobil orang, bukan bahan pelukan."); }
+        }
+      });
     }
-    requestAnimationFrame(gambar);
-  }
-  requestAnimationFrame(gambar);
+    box("#3ddc4f",0,0,300,420); box("#575075",30,0,240,420);
+    for (let y = (dist * 40) % 60 - 60; y < 420; y += 60) { box("#fff",108,y,5,30); box("#fff",188,y,5,30); box("#ff4f9a",6,y,16,16); box(P.y,276,y+30,16,16); }
+    benda.forEach(o => { if (!o.h) car(70 + o.l * 80, o.y, P.b); else if (!o.done) { x.font = "32px serif"; x.textAlign = "center"; x.fillStyle = P.r; x.fillText("♥", 70 + o.l * 80, o.y); } });
+    car(70 + lane * 80, 320, hit > 0 && (hit / 6 | 0) % 2 ? "#fff" : P.r);
+    x.drawImage(S.mpui, 55 + lane * 80, 354, 30, 28);
+    x.font = "bold 14px Silkscreen, monospace"; x.textAlign = "center"; x.fillStyle = "#fff"; x.fillText("Hati: " + dipungut, 150, 20);
+    if (wait > 0) { box(P.k,130,30,40,90); box(P.r,140,40,20,20); box("#555",140,90,20,20); }
+    if (dist < 100) return d.contains(p) && requestAnimationFrame(frame);
+    removeEventListener("keydown", tombol);
+    box(P.k,42,36,216,126); box("#fffaf0",46,40,208,118);
+    for (let i = 0; i < 8; i++) box(i % 2 ? "#fff" : P.r, 46 + i * 26, 70, 26, 22);
+    x.fillStyle = P.k; x.font = "bold 22px Silkscreen, monospace"; x.fillText("TASYA MART", 150, 63); box("#38c8ff",125,100,50,58);
+    say("Sampai! Parkirnya lurus. Mpui terharu.");
+    const b = document.createElement("button");
+    b.className = "batu"; b.textContent = "Masuk toko 🔔";
+    d.lastElementChild.replaceWith(b);
+    b.onclick = async () => {
+      b.remove(); belPintu();
+      await say("Selamat datang di Tasya Mart! Selamat belanja, Kak Fairuz 💖");
+      setTimeout(() => { d.remove(); selesaiJalan(); }, 1200);
+    };
+  })(lalu);
 }
 
-function kartuStory(baris) {
-  const c = document.createElement("canvas");
-  c.width = 1080; c.height = 1920;
-  const g = c.getContext("2d");
-  const latar = g.createLinearGradient(0, 0, 1080, 1920);
-  latar.addColorStop(0, "#ff5fa8"); latar.addColorStop(0.5, "#ffb03a"); latar.addColorStop(1, "#37c8ff");
-  g.fillStyle = latar; g.fillRect(0, 0, 1080, 1920);
-  g.font = "60px serif";
-  for (let i = 0; i < 40; i++) g.fillText(["💖", "✨", "🌸", "🧸"][i % 4], (i * 397) % 1040, (i * 211) % 1900 + 40);
-  g.fillStyle = "#fffdf5"; g.fillRect(110, 250, 860, 1420);
-  g.textAlign = "center"; g.fillStyle = "#e0006c";
-  const tulis = (t, y, u) => { g.font = `bold ${u}px Silkscreen, monospace`; g.fillText(t, 540, y, 780); };
-  tulis("TASYA MART", 380, 90);
-  g.fillStyle = "#2c2825";
-  tulis("Fairuz & Caca + Mpui 🧸", 460, 40);
-  tulis(new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }), 520, 34);
-  tulis("- - - - - - - - - - - - - -", 590, 34);
-  baris.forEach((t, i) => tulis(t, 660 + i * 66, 34));
-  tulis("- - - - - - - - - - - - - -", 1420, 34);
-  tulis("SISA JARAK: 0 KM", 1500, 52);
-  g.fillStyle = "#e0006c";
-  tulis("LOLOS UJI KANGEN 💘", 1590, 52);
+async function kartuStory(baris) {
+  await document.fonts.load("bold 40px Silkscreen");
+  const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
+  const r = baca("tokotemu_qc_review_v1", null), kupon = Object.keys(baca("tokotemu_qc_coupons_v1", {})).length;
+  let quest = false; try { quest = localStorage.getItem("tokotemu_qc_scratch_v1") === "revealed"; } catch {}
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
+  const x = c.getContext("2d"), box = (w, a, b, pw, ph) => { x.fillStyle = w; x.fillRect(a, b, pw, ph); };
+  const text = (t, a, b, u, w = P.k) => { x.fillStyle = w; x.textAlign = "center"; x.font = `bold ${u}px Silkscreen, monospace`; x.fillText(t, a, b, 840); };
+  const tile = (w, a, b, pw, ph) => { box(P.k,a+12,b+12,pw,ph); box(P.k,a,b,pw,ph); box(w,a+6,b+6,pw-12,ph-12); };
+  box("#38c8ff",0,0,1080,1920);
+  for (let i = 0; i < 1080; i += 60) { box("#3ddc4f",i,1830,60,30); box("#b8692e",i,1860,60,60); }
+  text("TASYA MART",540,150,90,"#fff"); text("WRAPPED LIBURAN 2026",540,215,44);
+  tile("#fffaf0",90,260,900,600); box("#ffb3c7",120,290,840,540);
+  x.imageSmoothingEnabled = !!foto;
+  if (foto) { const s = Math.max(840 / foto.width, 540 / foto.height), w = 840 / s, h = 540 / s; x.drawImage(foto,(foto.width-w)/2,(foto.height-h)/2,w,h,120,290,840,540); }
+  else { x.drawImage(S.fairuz,190,450,280,280); x.drawImage(S.caca,610,450,280,280); x.drawImage(S.mpui,425,560,230,210); }
+  [["#ffd60a", troli.length, "barang dibawa"], ["#ff4f9a", dipungut, "hati di jalan"], ["#3ddc4f", kupon + "/4", "kupon diklaim"], ["#fffaf0", rahasia ? "KETEMU" : "NGUMPET", "hati emas"]].forEach(([w, v, l], i) => {
+    const a = 90 + (i % 2) * 465, b = 910 + (i >> 1) * 230;
+    tile(w,a,b,435,200); text(String(v),a+217,b+105,68); text(l,a+217,b+160,30);
+  });
+  tile("#fffaf0",90,1390,900,390);
+  text("Dibayar pakai " + bayarPakai.replace(/ \S+$/, ""),540,1460,36);
+  text("Side quest: " + (quest ? "terbuka" : "belum digosok"),540,1520,32);
+  text(r ? "★".repeat(r.rating) + "☆".repeat(5 - r.rating) : "LOLOS UJI KANGEN",540,1600,56,P.r);
+  const pesan = (r ? r.message : "Ketemu lagi, ya. Jangan cuma wacana.").replace(/\s+/g, " ").slice(0, 100);
+  for (let i = 0; i < pesan.length; i += 34) text(pesan.slice(i, i + 34),540,1665 + (i / 34) * 42,30);
   c.toBlob(async blob => {
-    const file = new File([blob], "kenangan-tasya-mart.png", { type: "image/png" });
+    const file = new File([blob], "wrapped-tasya-mart.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { return await navigator.share({ files: [file] }); }
       catch (e) { if (e.name === "AbortError") return; }
     }
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = file.name;
-    a.click();
+    a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
   });
 }
 // [nama, emoji, x, z, pesan saat diambil]
@@ -226,10 +241,17 @@ function selesai() {
   document.querySelector(".store-title").textContent = "TASYA MART 🧸";
   const simpan = document.createElement("button");
   simpan.className = "ctrl-btn";
-  simpan.textContent = "📸 Simpan kenangan buat story";
+  simpan.textContent = "📸 Wrapped buat story";
   simpan.style.cssText = "margin-bottom:14px;background:#ff3d94;color:#fff;font-size:12px";
   simpan.onclick = () => kartuStory(baris);
   document.querySelector(".page-wrap").prepend(simpan);
+  const pilih = document.createElement("label");
+  pilih.className = "ctrl-btn"; pilih.style.marginBottom = "10px";
+  pilih.innerHTML = `Foto bareng buat Wrapped (opsional)<br><input type="file" accept="image/*">`;
+  pilih.querySelector("input").onchange = e => { const f = e.target.files[0]; if (!f) return; const i = new Image(); i.onload = () => foto = i; i.src = URL.createObjectURL(f); };
+  document.querySelector(".page-wrap").prepend(pilih);
+  const sfx = document.getElementById("sfxToggle");
+  if (sfx && sfx.getAttribute("aria-pressed") !== "true") sfx.click();
   runPrintAnimation();
   hujan();
 }
