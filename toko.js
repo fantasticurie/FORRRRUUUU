@@ -1,6 +1,10 @@
 /* TOKO TEMU: supermarket kotak-kotak. Pasang di index.html sebelum </body> */
 (() => {
 const MIN = 3;
+const namai = t => t.replace(/TOKO TEMU( • LAB QC)?/g, "NENG’MART").replace(/Fairuz( Azri)?/gi, "Maboiii").replace(/Tasya/gi, "Caca");
+const jalanTeks = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+for (let n; (n = jalanTeks.nextNode());) if (!/SCRIPT|STYLE/.test(n.parentNode.nodeName)) n.nodeValue = namai(n.nodeValue);
+document.title = namai(document.title);
 let AC;
 function bunyi(f, d = 0.05, tipe = "square", tunda = 0) {
   if (!AC) return;
@@ -11,7 +15,7 @@ function bunyi(f, d = 0.05, tipe = "square", tunda = 0) {
   o.connect(g); g.connect(AC.destination);
   o.start(t); o.stop(t + d);
 }
-const belPintu = () => [784, 988, 1175, 988, 1568].forEach((f, i) => bunyi(f, 0.45, "sine", i * 0.17));
+const belPintu = () => [988, 784, 988, 784].forEach((f, i) => bunyi(f, 0.5, "triangle", i * 0.28));
 function ketik(el, teksnya) {
   clearInterval(el._i);
   const a = Array.from(teksnya);
@@ -24,128 +28,155 @@ function ketik(el, teksnya) {
   }, 40));
 }
 
-let dipungut = 0, foto = null;
-const P = {k:"#2a1a3e",r:"#ff3b3b",p:"#ffb3c7",s:"#ffc9a0",h:"#4a2a1a",b:"#2f6bff",g:"#14b866",y:"#ffd60a",w:"#fff"};
-function sprite(rows) {
-  const c = document.createElement("canvas"); c.width = rows[0].length * 8; c.height = rows.length * 8;
-  const x = c.getContext("2d");
-  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (P[ch]) { x.fillStyle = P[ch]; x.fillRect(i * 8, j * 8, 8, 8); } }));
-  return c;
-}
-const S = {
-  mpui: sprite([".rr......rr.","rpprrrrrrppr",".rrrrrrrrrr.",".rkwrrrrkwr.",".rrrpppprrr.",".rrrpkkprrr.","..rrrppprr..","..rrrrrrrr..",".rrrppppprr.",".rr.rrrr.rr.","...rr..rr..."]),
-  fairuz: sprite(["..hhhhhh..",".hhhhhhhh.",".hsssssh..",".sksssks..",".ssssssss.","..sskkss..",".bbbbbbbb.","sbbbbbbbbs","..bbbbbb..","..kk..kk.."]),
-  caca: sprite(["..hhhhhh..",".hhhhhhyy.",".hsssssshh",".hksssskh.",".hpsssspsh",".hsskksshh","hhggggggh.",".sggwwggs.","..gggggg..","..kk..kk.."])
-};
-const gambarSprite = (n, w) => `<img alt="${n}" width="${w}" style="image-rendering:pixelated" src="${S[n].toDataURL()}">`;
-
 function intro(mulaiBelanja) {
   const d = document.createElement("div");
   d.id = "t-intro";
   document.getElementById("toko").append(d);
-  d.innerHTML = `<div class="judul">TASYA<br>MART</div>
+  d.innerHTML = `<i class="awan">☁️</i><i class="awan">☁️</i><div class="judul">NENG’<br>MART</div>
     <div class="splash">Edisi kangen!</div>
-    <div class="teman">${gambarSprite("fairuz",80)} ${gambarSprite("mpui",96)} ${gambarSprite("caca",80)}</div>
+    <div class="teman">👦🏻 🧸 🧕🏻</div>
     <button class="batu">▶ PLAY</button>`;
   d.querySelector("button").onclick = async () => {
     AC = AC || new (window.AudioContext || window.webkitAudioContext)();
     AC.resume();
-    d.innerHTML = `<div class="kartu"><h3>📜 Petunjuk</h3><p></p><button class="batu" hidden>Gas berangkat! 🚗</button></div>`;
+    d.innerHTML = `<i class="awan">☁️</i><i class="awan">☁️</i><i class="awan">☁️</i><div class="dunia">⭐ 🧱 🎁 🧱 ⭐<br>🪙 🪙 🪙</div><div class="kartu"><h3>📜 Petunjuk</h3><p></p><button class="batu" hidden>Gas berangkat! 🚗</button></div>`;
     const b = d.querySelector("button");
     b.onclick = () => jalan(d, mulaiBelanja);
-    await ketik(d.querySelector("p"), "Pemain: Fairuz 👦🏻 dan Caca 👧🏻, ditemani Mpui si beruang merah 🧸\n\n1. Nyetir ke Tasya Mart pakai ◀ ▶. Ambil hati, hindari mobil lain.\n2. Di toko, jalan pakai panah. Masukkan minimal 3 barang ke tas.\n3. Cari hati emas yang ngumpet.\n4. Bayar ke Kasir Caca, lalu simpan struknya.");
+    await ketik(d.querySelector("p"), "Pemain: Maboiii 👦🏻 dan Caca 🧕🏻, ditemani Mpui si beruang merah 🧸\n\n1. Nyetir ke Neng’Mart pakai ◀ ▶.\n2. Di toko, jalan pakai panah. Masukkan minimal 3 barang ke tas.\n3. Cari hati emas yang ngumpet.\n4. Bayar ke Kasir Caca, lalu simpan struknya.");
     b.hidden = false;
   };
 }
 
 function jalan(d, selesaiJalan) {
-  d.innerHTML = `<canvas width="300" height="420" style="position:static;width:min(300px,82vw);height:auto;border:3px solid #2a1a3e"></canvas><div class="kartu"><p></p></div><div style="display:flex;gap:40px"><button class="batu">◀</button><button class="batu">▶</button></div>`;
-  const x = d.querySelector("canvas").getContext("2d"), p = d.querySelector("p"), say = t => ketik(p, t);
-  let lane = 1, dist = 0, benda = [], spawn = 0, wait = 0, lit = false, hit = 0, lalu = performance.now();
-  dipungut = 0;
-  const pindah = n => { lane = Math.max(0, Math.min(2, lane + n)); bunyi(300, 0.06); };
+  d.innerHTML = `<canvas></canvas><div class="setir"><button class="batu">◀</button><button class="batu">▶</button></div>`;
+  const c = d.querySelector("canvas"), g = c.getContext("2d");
+  const W = c.width = innerWidth, H = c.height = innerHeight;
+  const L = Math.min(W * 0.66, 330), kiri = (W - L) / 2, jalur = i => kiri + L / 6 + i * L / 3;
+  let saya = 1, x = jalur(1), waktu = 0, gulir = 0, lain = [], jeda = 0, lalu = performance.now(), tokoY = -160, parkir = false;
+  const pindah = n => saya = Math.max(0, Math.min(2, saya + n));
   d.querySelectorAll("button").forEach((b, i) => b.onclick = () => pindah(i ? 1 : -1));
   const tombol = e => { if (e.key === "ArrowLeft") pindah(-1); if (e.key === "ArrowRight") pindah(1); };
   addEventListener("keydown", tombol);
-  const box = (w, a, b, pw, ph) => { x.fillStyle = w; x.fillRect(a, b, pw, ph); };
-  const car = (a, b, w) => { box(P.k,a-28,b+8,56,18); box(P.k,a-28,b+48,56,18); box(P.k,a-23,b-3,46,80); box(w,a-20,b,40,74); box("#bdf0ff",a-15,b+16,30,18); box(P.y,a-16,b+2,8,6); box(P.y,a+8,b+2,8,6); };
-  say("Mpui: Sabuk pengaman dulu. Aku sudah, walau kependekan.");
-  (function frame(now) {
-    const k = Math.max(0, Math.min(3, (now - lalu) / 16.7)); lalu = now;
-    if (!lit && dist >= 50) { lit = true; wait = 200; say("Mpui: Lampu merah. Waktu yang pas buat pura-pura nggak saling lirik."); }
-    if (wait > 0) { wait -= k; if (wait <= 0) { bunyi(880, 0.2); say("Lampu hijau. Tasya Mart sudah dekat."); } }
-    else {
-      dist = Math.min(100, dist + 0.09 * k); spawn -= k; hit -= k;
-      if (spawn <= 0 && dist < 88) { spawn = 55; benda.push({ l: Math.random() * 3 | 0, y: -90, h: Math.random() < 0.4 }); }
-      benda.forEach(o => {
-        o.y += 3.6 * k;
-        if (!o.done && o.l === lane && o.y > (o.h ? 300 : 250) && o.y < 390) {
-          o.done = 1;
-          if (o.h) { dipungut++; bunyi(1046, 0.12); }
-          else if (hit <= 0) { hit = 60; bunyi(90, 0.3); say("Mpui: Itu mobil orang, bukan bahan pelukan."); }
-        }
-      });
+  const tulis = (t, px, py, u, w = "#fff", maks) => { g.font = `bold ${u}px Silkscreen, monospace`; g.textAlign = "center"; g.fillStyle = w; g.fillText(t, px, py, maks); };
+  const kotak = (w, px, py, pw, ph) => { g.fillStyle = w; g.fillRect(px, py, pw, ph); };
+  const NAMA = ["BAKSO", "ES TEH", "MARTABAK", "SALON", "FOTOCOPY", "BOBA", "SEBLAK", "DISTRO"];
+  const WARNA = ["#ff5fa8", "#ff9f1c", "#8b5cf6", "#00b8d9", "#ffcc00", "#00c46a"];
+  function gedung(px, py, n) {
+    const w = kiri - 8;
+    kotak(WARNA[n % 6], px, py, w, 120);
+    for (let i = 0; i < 4; i++) kotak("#fff7b0", px + w * (i % 2 ? 0.56 : 0.14), py + 12 + (i > 1) * 30, w * 0.3, 20);
+    for (let i = 0; i < 6; i++) kotak(i % 2 ? "#fff" : "#ff2e63", px + i * w / 6, py + 70, w / 6, 14);
+    tulis(NAMA[n % 8], px + w / 2, py + 106, 11, "#222", w - 4);
+  }
+  function gambar(t) {
+    if (!c.isConnected) return;
+    const dt = Math.min((t - lalu) / 1000, 0.05);
+    lalu = t; waktu += dt; jeda -= dt;
+    const dekatToko = waktu > 12;
+    const laju = parkir ? 0 : dekatToko ? Math.max(0, Math.min(1, (H - 230 - tokoY) / 200)) * 220 + 20 : 260;
+    gulir += laju * dt;
+    kotak("#43e04f", 0, 0, W, H);
+    const awal = Math.floor(gulir / 130);
+    for (let i = -1; i < H / 130 + 1; i++) {
+      const y = gulir % 130 + i * 130, n = awal - i + 800;
+      gedung(2, y, n); gedung(W - kiri + 6, y, n + 3);
     }
-    box("#3ddc4f",0,0,300,420); box("#575075",30,0,240,420);
-    for (let y = (dist * 40) % 60 - 60; y < 420; y += 60) { box("#fff",108,y,5,30); box("#fff",188,y,5,30); box("#ff4f9a",6,y,16,16); box(P.y,276,y+30,16,16); }
-    benda.forEach(o => { if (!o.h) car(70 + o.l * 80, o.y, P.b); else if (!o.done) { x.font = "32px serif"; x.textAlign = "center"; x.fillStyle = P.r; x.fillText("♥", 70 + o.l * 80, o.y); } });
-    car(70 + lane * 80, 320, hit > 0 && (hit / 6 | 0) % 2 ? "#fff" : P.r);
-    x.drawImage(S.mpui, 55 + lane * 80, 354, 30, 28);
-    x.font = "bold 14px Silkscreen, monospace"; x.textAlign = "center"; x.fillStyle = "#fff"; x.fillText("Hati: " + dipungut, 150, 20);
-    if (wait > 0) { box(P.k,130,30,40,90); box(P.r,140,40,20,20); box("#555",140,90,20,20); }
-    if (dist < 100) return d.contains(p) && requestAnimationFrame(frame);
-    removeEventListener("keydown", tombol);
-    box(P.k,42,36,216,126); box("#fffaf0",46,40,208,118);
-    for (let i = 0; i < 8; i++) box(i % 2 ? "#fff" : P.r, 46 + i * 26, 70, 26, 22);
-    x.fillStyle = P.k; x.font = "bold 22px Silkscreen, monospace"; x.fillText("TASYA MART", 150, 63); box("#38c8ff",125,100,50,58);
-    say("Sampai! Parkirnya lurus. Mpui terharu.");
-    const b = document.createElement("button");
-    b.className = "batu"; b.textContent = "Masuk toko 🔔";
-    d.lastElementChild.replaceWith(b);
+    kotak("#e8e4f5", kiri - 8, 0, L + 16, H);
+    kotak("#4a4a68", kiri, 0, L, H);
+    for (let y = gulir % 80 - 80; y < H; y += 80) [1, 2].forEach(i => kotak("#ffe600", kiri + L * i / 3 - 3, y, 6, 40));
+    if (dekatToko) {
+      tokoY += laju * dt;
+      const tx = W - kiri - 14, tw = kiri + 12;
+      kotak("#fff", tx, tokoY, tw, 150);
+      kotak("#ff3d94", tx, tokoY, tw, 42);
+      tulis("NENG’MART", tx + tw / 2, tokoY + 28, 16, "#fff", tw - 6);
+      kotak("#9ff3ff", tx + 8, tokoY + 54, tw - 16, 60);
+      tulis("🧸🚪", tx + tw / 2, tokoY + 96, 28);
+      tulis("P PARKIR", tx + tw / 2, tokoY + 140, 12, "#2f7bff", tw - 6);
+      if (laju <= 40 && !parkir) { parkir = true; saya = 2; removeEventListener("keydown", tombol); d.querySelector(".setir").remove(); setTimeout(turun, 1100); }
+    } else if (jeda <= 0) { jeda = 1; lain.push({ j: Math.random() * 3 | 0, y: -40, e: ["🚌", "🚕", "🛵", "🚚"][Math.random() * 4 | 0] }); }
+    lain.forEach(m => {
+      m.y += (laju - 40) * dt; tulis(m.e, jalur(m.j), m.y, 42);
+      if (!m.kena && m.j === saya && Math.abs(m.y - (H - 180)) < 45) { m.kena = 1; bunyi(330, 0.15); bunyi(330, 0.2, "square", 0.2); }
+    });
+    lain = lain.filter(m => m.y < H + 60);
+    const tujuan = parkir ? W - kiri - 22 : jalur(saya);
+    x += (tujuan - x) * Math.min(1, dt * (parkir ? 2.5 : 12));
+    g.save(); g.translate(x, H - 180); g.rotate(Math.max(-0.4, Math.min(0.4, (tujuan - x) / 90)));
+    kotak("#ff3d94", -28, -46, 56, 92); kotak("#9ff3ff", -21, -32, 42, 24);
+    [-34, 24].forEach(px => [-36, 14].forEach(py => kotak("#222", px, py, 10, 22)));
+    tulis("🧸", 0, 30, 24); g.restore();
+    tulis("Maboiii & Caca", x, H - 112, 12, "#fff");
+    for (let i = 0; i < 5; i++) { g.globalAlpha = 0.85; tulis("☁️", (waktu * (18 + i * 7) + i * 137) % (W + 100) - 50, 70 + i * H / 6, 44 + i * 5); }
+    g.globalAlpha = 1;
+    tulis(parkir ? "Parkir dulu… 🅿️" : "Neng’Mart " + Math.max(0, Math.ceil(12 - waktu) * 50) + " m", W / 2, 34, 18, "#d4006a");
+    requestAnimationFrame(gambar);
+  }
+  function turun() {
+    const toko = document.createElement("div");
+    toko.className = "kartu";
+    toko.innerHTML = `<div class="atap">NENG’MART</div><div style="font-size:54px">🏪🚪🧸</div><p></p><button class="batu">Masuk toko 🔔</button>`;
+    d.append(toko);
+    const b = toko.querySelector("button");
     b.onclick = async () => {
       b.remove(); belPintu();
-      await say("Selamat datang di Tasya Mart! Selamat belanja, Kak Fairuz 💖");
+      await ketik(toko.querySelector("p"), "Selamat datang di Neng’Mart! Selamat belanja, Maboiii 💖");
       setTimeout(() => { d.remove(); selesaiJalan(); }, 1200);
     };
-  })(lalu);
+  }
+  requestAnimationFrame(gambar);
 }
 
-async function kartuStory(baris) {
-  await document.fonts.load("bold 40px Silkscreen");
-  const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
-  const r = baca("tokotemu_qc_review_v1", null), kupon = Object.keys(baca("tokotemu_qc_coupons_v1", {})).length;
-  let quest = false; try { quest = localStorage.getItem("tokotemu_qc_scratch_v1") === "revealed"; } catch {}
-  const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
-  const x = c.getContext("2d"), box = (w, a, b, pw, ph) => { x.fillStyle = w; x.fillRect(a, b, pw, ph); };
-  const text = (t, a, b, u, w = P.k) => { x.fillStyle = w; x.textAlign = "center"; x.font = `bold ${u}px Silkscreen, monospace`; x.fillText(t, a, b, 840); };
-  const tile = (w, a, b, pw, ph) => { box(P.k,a+12,b+12,pw,ph); box(P.k,a,b,pw,ph); box(w,a+6,b+6,pw-12,ph-12); };
-  box("#38c8ff",0,0,1080,1920);
-  for (let i = 0; i < 1080; i += 60) { box("#3ddc4f",i,1830,60,30); box("#b8692e",i,1860,60,60); }
-  text("TASYA MART",540,150,90,"#fff"); text("WRAPPED LIBURAN 2026",540,215,44);
-  tile("#fffaf0",90,260,900,600); box("#ffb3c7",120,290,840,540);
-  x.imageSmoothingEnabled = !!foto;
-  if (foto) { const s = Math.max(840 / foto.width, 540 / foto.height), w = 840 / s, h = 540 / s; x.drawImage(foto,(foto.width-w)/2,(foto.height-h)/2,w,h,120,290,840,540); }
-  else { x.drawImage(S.fairuz,190,450,280,280); x.drawImage(S.caca,610,450,280,280); x.drawImage(S.mpui,425,560,230,210); }
-  [["#ffd60a", troli.length, "barang dibawa"], ["#ff4f9a", dipungut, "hati di jalan"], ["#3ddc4f", kupon + "/4", "kupon diklaim"], ["#fffaf0", rahasia ? "KETEMU" : "NGUMPET", "hati emas"]].forEach(([w, v, l], i) => {
-    const a = 90 + (i % 2) * 465, b = 910 + (i >> 1) * 230;
-    tile(w,a,b,435,200); text(String(v),a+217,b+105,68); text(l,a+217,b+160,30);
+function kartuStory(baris) {
+  const c = document.createElement("canvas");
+  c.width = 1080; c.height = 1920;
+  const g = c.getContext("2d");
+  const kotak = (w, x, y, a, b) => { g.fillStyle = w; g.fillRect(x, y, a, b); };
+  const tulis = (t, x, y, u, w = "#2c2825", maks = 900) => { g.font = `bold ${u}px Silkscreen, monospace`; g.textAlign = "center"; g.fillStyle = w; g.fillText(t, x, y, maks); };
+  const stiker = (x, y, a, b, w, miring, isi) => {
+    g.save(); g.translate(x, y); g.rotate(miring);
+    kotak("#2c2825", -a / 2 + 12, -b / 2 + 12, a, b); kotak(w, -a / 2, -b / 2, a, b);
+    isi(); g.restore();
+  };
+  const latar = g.createLinearGradient(0, 0, 1080, 1920);
+  latar.addColorStop(0, "#ff5fa8"); latar.addColorStop(0.5, "#ffd000"); latar.addColorStop(1, "#22c7ff");
+  kotak(latar, 0, 0, 1080, 1920);
+  for (let i = 0; i < 70; i++) tulis(["💖", "✨", "🌸", "🧸", "☁️", "⭐"][i % 6], (i * 397) % 1060, (i * 211) % 1900 + 40, 44);
+  tulis("NENG’MART", 540, 150, 120, "#fff");
+  tulis("★ WRAPPED KANGEN ★", 540, 225, 52, "#d4006a");
+  function chibi(x, hijab) {
+    if (hijab) { kotak("#ff3d94", x - 105, 290, 210, 250); }
+    else { kotak("#2c2825", x - 100, 290, 200, 100); kotak("#2c2825", x - 100, 380, 45, 160); kotak("#2c2825", x + 55, 380, 45, 160); }
+    kotak("#f7c9a0", x - 70, 340, 140, 130);
+    kotak("#2c2825", x - 42, 385, 20, 24); kotak("#2c2825", x + 22, 385, 20, 24);
+    kotak("#ff7f9f", x - 62, 420, 28, 16); kotak("#ff7f9f", x + 34, 420, 28, 16);
+    kotak("#d4006a", x - 20, 438, 40, 12);
+    if (!hijab) { kotak("#2c2825", x - 70, 335, 140, 30); kotak("#2f7bff", x - 80, 480, 160, 70); }
+    tulis(hijab ? "CACA" : "MABOIII", x, 595, 40, "#fff");
+  }
+  chibi(320, false); chibi(760, true); tulis("💞", 540, 440, 100);
+  stiker(540, 920, 880, 560, "#fffef8", -0.015, () => {
+    tulis("🛍️ ISI TAS KITA", 0, -225, 48, "#d4006a");
+    baris.forEach((t, i) => tulis(t, 0, -160 + i * 42, 28, "#2c2825", 830));
   });
-  tile("#fffaf0",90,1390,900,390);
-  text("Dibayar pakai " + bayarPakai.replace(/ \S+$/, ""),540,1460,36);
-  text("Side quest: " + (quest ? "terbuka" : "belum digosok"),540,1520,32);
-  text(r ? "★".repeat(r.rating) + "☆".repeat(5 - r.rating) : "LOLOS UJI KANGEN",540,1600,56,P.r);
-  const pesan = (r ? r.message : "Ketemu lagi, ya. Jangan cuma wacana.").replace(/\s+/g, " ").slice(0, 100);
-  for (let i = 0; i < pesan.length; i += 34) text(pesan.slice(i, i + 34),540,1665 + (i / 34) * 42,30);
+  [["482x", "udah makan?", "#b8ecff"], ["99x", "VC nge-lag", "#fff7b0"], ["0 KM", "jarak kita", "#ffc2e0"]].forEach(([a, b, w], i) =>
+    stiker(230 + i * 310, 1350, 280, 180, w, (i - 1) * 0.06, () => { tulis(a, 0, 0, 62, "#d4006a", 260); tulis(b, 0, 55, 28, "#2c2825", 260); }));
+  stiker(540, 1590, 860, 190, "#d8c2ff", 0.02, () => { tulis("🏆 PENGHARGAAN HARI INI", 0, -30, 38); tulis("Cowok Mulet Terganteng se-Neng’Mart", 0, 40, 36, "#d4006a", 820); });
+  tulis("Disaksikan Mpui 🧸 • " + new Date().toLocaleDateString("id-ID"), 540, 1780, 36, "#fff");
+  tulis("jajan martabak lagi kapan? 🥟", 540, 1850, 36, "#d4006a");
   c.toBlob(async blob => {
-    const file = new File([blob], "wrapped-tasya-mart.png", { type: "image/png" });
+    const file = new File([blob], "kenangan-nengmart.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { return await navigator.share({ files: [file] }); }
       catch (e) { if (e.name === "AbortError") return; }
     }
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+    a.href = URL.createObjectURL(blob);
+    a.download = file.name;
+    a.click();
   });
 }
+
 // [nama, emoji, x, z, pesan saat diambil]
 const BARANG = [
   ["Cokelat Kangen", "🍫", -5, -4, "Manisnya buat nebus chat yang telat dibales."],
@@ -154,7 +185,7 @@ const BARANG = [
   ["Es Krim Baikan", "🍦", 0, 1, "Berlaku kalau ada yang ngambek."],
   ["Susu Semangat", "🥛", 5, -4, "Biar kuat kuliah lagi."],
   ["Bunga Kotak", "🌷", 5, 1, "Nggak bakal layu, kan pixel."],
-  ["Pelukan Kaleng", "🤗", -5, -10, "Stok satu semester. Buka pelan-pelan."],
+  ["Martabak Telur", "🥟", -5, -10, "Masih anget. Bagi dua ya!"],
   ["Tiket Nge-date", "🎟️", 4, -10, "Tanggalnya kamu yang pilih."]
 ];
 const troli = [];
@@ -182,6 +213,11 @@ css.textContent = `
 .judul{font-size:clamp(52px,17vw,100px);font-weight:700;line-height:1;color:#ffef3d;text-shadow:0 4px 0 #ff3d94,0 8px 0 #d4006a,0 12px 0 #2c2825}
 .splash{color:#fff;font-size:18px;text-shadow:2px 2px #d4006a;transform:rotate(-8deg);animation:denyut .6s infinite alternate}
 @keyframes denyut{to{scale:1.15}}
+.awan{position:absolute;left:-90px;top:6%;font-size:74px;font-style:normal;animation:terbang 11s linear infinite}
+.awan:nth-of-type(2){top:22%;font-size:52px;animation-duration:8s;animation-delay:-4s}
+.awan:nth-of-type(3){top:76%;animation-duration:14s;animation-delay:-9s}
+@keyframes terbang{to{left:110%}}
+.dunia{position:relative;font-size:28px;text-align:center;animation:denyut .7s infinite alternate}
 .teman{font-size:56px}
 #toko .batu{font-size:20px;padding:12px 26px;background:#ff5fa8;color:#fff;text-shadow:2px 2px #2c2825}
 .kartu{position:relative;width:min(350px,90vw);background:#fff;border:4px solid #2c2825;box-shadow:6px 6px 0 #d4006a;padding:14px;font-size:13px;line-height:1.6}
@@ -204,7 +240,7 @@ root.innerHTML = `
 </div>
 <button id="t-act" disabled>Ambil</button>
 <div class="t-box" id="t-start">
-  <h2>TOKO TEMU 🛒</h2>
+  <h2>NENG’MART 🛒</h2>
   <p>Selamat datang, pelanggan paling ditunggu! Pilih minimal ${MIN} barang, lalu bayar di kasir. Katanya ada hati emas tersembunyi…</p>
   <button id="t-go">Mulai belanja</button>
 </div>`;
@@ -238,20 +274,13 @@ function selesai() {
   const gaya = document.createElement("style");
   gaya.textContent = `:root{--bg-meadow:#ffd1e8;--paper-cream:#fffef8;--paper-alt:#fff0f7;--emerald:#00a85a;--emerald-bright:#19f08a;--redstone:#ff1f6b;--wood-main:#ff5fa8;--wood-light:#ffa3cc;--wood-dark:#c2005f;--stone-main:#6fd6ff;--stone-light:#b8ecff;--stone-dark:#229fd6;--gold:#ffd500;--shadow-pixel:#ff8cc4}`;
   document.head.append(gaya);
-  document.querySelector(".store-title").textContent = "TASYA MART 🧸";
+  document.querySelector(".store-title").textContent = "NENG’MART 🧸";
   const simpan = document.createElement("button");
   simpan.className = "ctrl-btn";
-  simpan.textContent = "📸 Wrapped buat story";
+  simpan.textContent = "📸 Simpan kenangan buat story";
   simpan.style.cssText = "margin-bottom:14px;background:#ff3d94;color:#fff;font-size:12px";
   simpan.onclick = () => kartuStory(baris);
   document.querySelector(".page-wrap").prepend(simpan);
-  const pilih = document.createElement("label");
-  pilih.className = "ctrl-btn"; pilih.style.marginBottom = "10px";
-  pilih.innerHTML = `Foto bareng buat Wrapped (opsional)<br><input type="file" accept="image/*">`;
-  pilih.querySelector("input").onchange = e => { const f = e.target.files[0]; if (!f) return; const i = new Image(); i.onload = () => foto = i; i.src = URL.createObjectURL(f); };
-  document.querySelector(".page-wrap").prepend(pilih);
-  const sfx = document.getElementById("sfxToggle");
-  if (sfx && sfx.getAttribute("aria-pressed") !== "true") sfx.click();
   runPrintAnimation();
   hujan();
 }
@@ -334,7 +363,22 @@ function mulai() {
     p.rotation.y = r;
     scene.add(p);
   });
-  teks("TASYA MART", 6, 1, 0, 4, -11.8, "#00c46a");
+  teks("NENG’MART", 6, 1, 0, 4, -11.8, "#00c46a");
+
+  // bingkai tentang kita
+  [["Maboiii ♥ Caca", -6, -11.9, 0], ["LDR tamat: 0 KM", 6, -11.9, 0], ["Udah makan belum?", -9.9, -5, 1], ["VC nge-lag 📶", -9.9, 4, 1], ["Date martabak 🥟", 9.9, -5, -1], ["Kangen level max 🥺", 9.9, 3, -1]].forEach(([t, x, z, r], i) => {
+    const cv = document.createElement("canvas");
+    cv.width = 384; cv.height = 256;
+    const g = cv.getContext("2d");
+    g.fillStyle = ["#ff3d94", "#ffcc00", "#00c46a"][i % 3]; g.fillRect(0, 0, 384, 256);
+    g.fillStyle = "#fffef8"; g.fillRect(20, 20, 344, 216);
+    g.textAlign = "center"; g.fillStyle = "#d4006a";
+    g.font = "90px serif"; g.fillText(["💑", "✈️", "🍚", "📱", "🥟", "🧸"][i], 192, 135);
+    g.font = "bold 30px Silkscreen, monospace"; g.fillText(t, 192, 205, 320);
+    const p = new T.Mesh(new T.PlaneGeometry(3, 2), new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv) }));
+    p.position.set(x, 2.1, z); p.rotation.y = r * Math.PI / 2;
+    scene.add(p);
+  });
 
   // rak
   const warna = ["#ff2e63", "#ffe600", "#00c46a", "#2f7bff"];
@@ -354,8 +398,8 @@ function mulai() {
   const hati = { x: -8.8, z: -10.8, obj: teks("💛", 0.8, 0.8, -8.8, 0.8, -10.8) };
   box(1, 2, 0.6, "#d4006a", -8.8, 1, -9.6); halang(-8.8, -9.6, 1, 0.6);
 
-  function orang(baju, celana, rambut, x, z) {
-    const g = new T.Group();
+  function orang(baju, celana, x, z, hijab, nama) {
+    const g = new T.Group(), R = "#2c1d14", H = "#ff5fa8";
     const kaki = [-0.18, 0.18].map(px => {
       const p = new T.Group();
       p.position.set(px, 0.7, 0);
@@ -364,18 +408,33 @@ function mulai() {
       return p;
     });
     box(0.75, 0.8, 0.42, baju, 0, 1.1, 0, g);
-    [-0.5, 0.5].forEach(px => box(0.23, 0.75, 0.3, "#e8b48c", px, 1.1, 0, g));
-    box(0.7, 0.65, 0.65, "#f0c29c", 0, 1.83, 0, g);
-    box(0.76, 0.22, 0.72, rambut, 0, 2.22, 0, g);
-    box(0.76, 0.6, 0.15, rambut, 0, 1.9, -0.36, g);
-    [-0.16, 0.16].forEach(px => box(0.1, 0.1, 0.05, "#2c2825", px, 1.87, 0.34, g));
-    box(0.22, 0.06, 0.05, "#ff2e63", 0, 1.66, 0.34, g);
+    [-0.5, 0.5].forEach(px => box(0.23, 0.75, 0.3, baju, px, 1.1, 0, g));
+    box(0.74, 0.68, 0.66, "#f7c9a0", 0, 1.84, 0, g);
+    [-0.18, 0.18].forEach(px => {
+      box(0.12, 0.15, 0.04, "#2c2825", px, 1.88, 0.34, g);
+      box(0.04, 0.05, 0.02, "#ffffff", px + 0.03, 1.92, 0.37, g);
+      box(0.13, 0.08, 0.03, "#ff7f9f", px * 1.45, 1.74, 0.34, g);
+    });
+    box(0.2, 0.06, 0.04, "#d4006a", 0, 1.67, 0.34, g);
+    if (hijab) {
+      box(0.9, 0.22, 0.8, H, 0, 2.26, 0, g);
+      [-0.43, 0.43].forEach(px => box(0.14, 0.75, 0.76, H, px, 1.83, -0.02, g));
+      box(0.9, 0.85, 0.16, H, 0, 1.82, -0.37, g);
+      box(0.92, 0.26, 0.72, H, 0, 1.45, 0.02, g);
+    } else {
+      box(0.82, 0.24, 0.74, R, 0, 2.25, 0, g);
+      box(0.5, 0.14, 0.5, R, 0.08, 2.42, 0.05, g);
+      box(0.45, 0.14, 0.08, R, -0.14, 2.12, 0.36, g);
+      [-0.4, 0.4].forEach(px => box(0.1, 0.35, 0.5, R, px, 2, -0.1, g));
+      box(0.72, 0.85, 0.18, R, 0, 1.75, -0.4, g);
+    }
     g.position.set(x, 0, z);
     scene.add(g);
+    g.add(teks(nama, 1.5, 0.38, 0, 2.85, 0, "#d4006a"));
     return { g, kaki };
   }
-  const aku = orang("#2f7bff", "#3b3b55", "#2c2825", 0, 8);
-  orang("#ff5fa8", "#d4006a", "#4a2c17", 6.5, 5.7);
+  const aku = orang("#2f7bff", "#3b3b55", 0, 8, false, "Maboiii");
+  orang("#8b5cf6", "#d4006a", 6.5, 5.7, true, "Caca");
   box(3.2, 1.1, 1.1, "#00c46a", 6.5, 0.55, 7); halang(6.5, 7, 3.2, 1.1);
   teks("KASIR CACA ♥", 3.2, 0.6, 6.5, 3.2, 6.2, "#ff2e63");
 
@@ -452,16 +511,25 @@ function mulai() {
       });
       return d.querySelectorAll("button");
     };
-    const metode = () => {
-      const pilih = v => async () => { bayarPakai = v; await ketik(d.firstChild, "Lunas! Makasih udah pulang ke aku 💖"); setTimeout(selesai, 900); };
-      tanya("Kasir Caca: Mau bayar pakai apa, Kak?", [
-        ["Senyuman 😊", pilih("senyuman 😊")],
-        ["Pelukan 🤗", pilih("pelukan 🤗")],
-        ["Uang 💵", b => { b.textContent = "Nggak laku 🙅‍♀️"; b.disabled = true; }]
-      ]);
+    const ngobrol = (daftar, lanjut) => {
+      if (!daftar.length) return lanjut();
+      const [siapa, kata] = daftar[0];
+      tanya((siapa ? "👦🏻 Maboiii: " : "🧕🏻 Caca: ") + kata, [["Lanjut ▶", () => ngobrol(daftar.slice(1), lanjut)]]);
     };
+    const metode = () => ngobrol([
+      [1, "Kangen banget lah. Makanya aku ke sini."],
+      [0, "Hmm, bisa aja. Muletnya makin ganteng ya."],
+      [1, "Kamu juga cantik. Ini totalnya berapa, Neng?"],
+      [0, "Di sini nggak terima uang. Mau bayar pakai apa?"]
+    ], () => {
+      const bayarin = (v, balas) => () => { bayarPakai = v; ngobrol(balas, selesai); };
+      tanya("👦🏻 Maboiii: Aku bayar pakai…", [
+        ["Post foto kita di story 📸", bayarin("post foto di story 📸", [[1, "Aku post foto kita di story deh."], [0, "Pilih foto yang aku cantik ya!"], [1, "Semuanya cantik."]])],
+        ["Traktir martabak telur 🥟", bayarin("traktir martabak telur 🥟", [[1, "Aku jajanin martabak telur."], [0, "Yang spesial, dua telur!"], [1, "Siap, Neng."]])]
+      ]);
+    });
     let kabur = 0;
-    const tombol = tanya("Kasir Caca: Sebelum bayar… kamu kangen aku nggak?", [
+    const tombol = tanya("🧕🏻 Caca: Eh Maboiii! Sebelum bayar… kamu kangen aku nggak?", [
       ["Kangen banget 🥺", metode],
       ["Nggak", b => b.textContent = "Bohong 😤"]
     ]);
@@ -530,5 +598,8 @@ function mulai() {
     ren.render(scene, cam);
   }
   requestAnimationFrame(loop);
+}
+})();
+
 }
 })();
