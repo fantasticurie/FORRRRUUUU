@@ -1,2029 +1,860 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TOKO TEMU • Struk Quality Control Reuni</title>
-  <!-- Google Fonts: Pixel headers + crisp readable monospace -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap"
-    rel="stylesheet"
-  />
-  <style>
-    /* =========================================
-       DESIGN TOKENS (Daylight Minicraft Theme)
-    ========================================= */
-    :root {
-      --bg-meadow: #e8efe4;
-      --bg-grid: rgba(116, 140, 108, 0.14);
-      --paper-cream: #fcf9f2;
-      --paper-alt: #f3eee1;
-      --ink-dark: #2c2825;
-      --ink-muted: #6c645a;
-      --wood-main: #8b6239;
-      --wood-light: #a87b4d;
-      --wood-dark: #5e3f21;
-      --stone-main: #b9b8b0;
-      --stone-light: #d6d5cd;
-      --stone-dark: #7d7c74;
-      --emerald: #1f8a5b;
-      --emerald-bright: #34c77b;
-      --emerald-bg: #e3f5ec;
-      --redstone: #b83b32;
-      --redstone-bg: #fbeaea;
-      --gold: #eab308;
-      --gold-dark: #a16207;
-      --gold-bg: #fef9c3;
-      --shadow-pixel: #b8c2b1;
-      --font-pixel: "Silkscreen", monospace;
-      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background-color: var(--bg-meadow);
-      /* Subtle tiled daylight crafting-meadow pixel grid */
-      background-image:
-        linear-gradient(var(--bg-grid) 1px, transparent 1px),
-        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px),
-        radial-gradient(rgba(139, 98, 57, 0.08) 1px, transparent 1px);
-      background-size: 24px 24px, 24px 24px, 48px 48px;
-      background-position: 0 0, 0 0, 12px 12px;
-      color: var(--ink-dark);
-      font-family: var(--font-mono);
-      overflow-x: hidden;
-    }
-
-    /* Decorative subtle floating pixel stars/dots */
-    .meadow-decor {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-
-    .pixel-float {
-      position: absolute;
-      width: 6px;
-      height: 6px;
-      opacity: 0.45;
-      animation: floatPixel 7s ease-in-out infinite;
-    }
-
-    @keyframes floatPixel {
-      0%, 100% { transform: translateY(0px); opacity: 0.35; }
-      50% { transform: translateY(-10px); opacity: 0.7; }
-    }
-
-    /* Top-right SFX Pill Toggle */
-    .sfx-bar {
-      position: fixed;
-      top: 12px;
-      right: 12px;
-      z-index: 100;
-    }
-
-    .sfx-btn {
-      font-family: var(--font-pixel);
-      font-size: 10px;
-      padding: 8px 11px;
-      background: var(--paper-cream);
-      color: var(--ink-dark);
-      border: 2px solid var(--ink-dark);
-      box-shadow: 3px 3px 0px var(--wood-dark);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
-    }
-
-    .sfx-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0px var(--wood-dark);
-    }
-
-    .sfx-dot {
-      width: 8px;
-      height: 8px;
-      background: var(--stone-dark);
-      border: 1px solid var(--ink-dark);
-      display: inline-block;
-    }
-
-    .sfx-btn.is-on .sfx-dot {
-      background: var(--emerald-bright);
-      box-shadow: 0 0 6px rgba(52, 199, 123, 0.8);
-    }
-
-    /* Main Stage Container */
-    .page-wrap {
-      position: relative;
-      z-index: 1;
-      max-width: 460px;
-      margin: 0 auto;
-      padding: 58px 16px 40px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    /* =========================================
-       PIXEL THERMAL PRINTER DISPENSER
-    ========================================= */
-    .printer-unit {
-      width: 100%;
-      max-width: 428px;
-      position: relative;
-      z-index: 10;
-    }
-
-    .printer-body {
-      background: var(--stone-main);
-      border: 3px solid var(--ink-dark);
-      box-shadow:
-        inset 0 4px 0 var(--stone-light),
-        inset 0 -4px 0 var(--stone-dark),
-        6px 6px 0 var(--shadow-pixel);
-      padding: 12px 14px 10px;
-      position: relative;
-    }
-
-    .printer-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .printer-brand {
-      font-family: var(--font-pixel);
-      font-size: 11px;
-      color: var(--ink-dark);
-      letter-spacing: 0.5px;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .printer-wood-trim {
-      height: 10px;
-      background: repeating-linear-gradient(
-        90deg,
-        var(--wood-main) 0px,
-        var(--wood-main) 14px,
-        var(--wood-light) 14px,
-        var(--wood-light) 28px
-      );
-      border: 2px solid var(--wood-dark);
-      margin-bottom: 8px;
-    }
-
-    .printer-leds {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--font-pixel);
-      font-size: 8px;
-      color: var(--ink-dark);
-    }
-
-    .led-emerald {
-      width: 9px;
-      height: 9px;
-      background: var(--emerald-bright);
-      border: 2px solid var(--ink-dark);
-      animation: blinkLed 1.3s steps(2, start) infinite;
-    }
-
-    @keyframes blinkLed {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
-    }
-
-    .printer-slot {
-      width: calc(100% - 10px);
-      height: 14px;
-      margin: 0 auto;
-      background: #221f1c;
-      border: 3px solid var(--ink-dark);
-      box-shadow: inset 0 4px 0 #111;
-      position: relative;
-      z-index: 12;
-    }
-
-    /* =========================================
-       RECEIPT PAPER & PRINT ANIMATION
-    ========================================= */
-    .receipt-viewport {
-      width: 100%;
-      max-width: 404px;
-      margin-top: -8px;
-      overflow: hidden;
-      padding: 0 6px 10px 0; /* space for pixel drop shadow */
-      position: relative;
-      z-index: 5;
-    }
-
-    .receipt-paper {
-      width: 100%;
-      background-color: var(--paper-cream);
-      /* Subtle thermal paper noise grain */
-      background-image:
-        radial-gradient(rgba(44, 40, 37, 0.03) 1px, transparent 0),
-        radial-gradient(rgba(139, 98, 57, 0.025) 1px, transparent 0);
-      background-size: 16px 16px;
-      background-position: 0 0, 8px 8px;
-      border-left: 2px solid var(--ink-dark);
-      border-right: 2px solid var(--ink-dark);
-      box-shadow: 6px 6px 0px var(--shadow-pixel);
-      position: relative;
-      transform-origin: top center;
-      will-change: transform, opacity;
-    }
-
-    .receipt-paper.is-printing {
-      animation: printRollDown 2.1s cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
-    }
-
-    @keyframes printRollDown {
-      0% {
-        transform: translateY(-96%);
-        opacity: 0.9;
-      }
-      18% { transform: translateY(-76%); }
-      24% { transform: translateY(-74%); }
-      44% { transform: translateY(-50%); }
-      52% { transform: translateY(-47%); }
-      74% { transform: translateY(-20%); }
-      82% { transform: translateY(-16%); }
-      100% {
-        transform: translateY(0%);
-        opacity: 1;
-      }
-    }
-
-    /* Pixelated sawtooth jagged bottom edge using inline SVG mask/background */
-    .receipt-bottom-edge {
-      width: 100%;
-      height: 12px;
-      display: block;
-      margin-bottom: -1px;
-    }
-
-    .receipt-inner {
-      padding: 20px 18px 14px;
-    }
-
-    /* Pixel Dividers */
-    .pixel-divider {
-      border: none;
-      border-top: 2px dashed #a89f91;
-      margin: 14px 0;
-    }
-
-    .tear-divider {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin: 18px 0 12px;
-      color: var(--ink-muted);
-      font-family: var(--font-pixel);
-      font-size: 9px;
-      text-align: center;
-    }
-
-    .tear-divider::before,
-    .tear-divider::after {
-      content: "";
-      flex: 1;
-      border-top: 2px dashed var(--wood-main);
-    }
-
-    /* =========================================
-       1. HEADER & ITEMS
-    ========================================= */
-    .header-box {
-      text-align: center;
-      padding-bottom: 6px;
-    }
-
-    .header-emblem {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .store-title {
-      font-family: var(--font-pixel);
-      font-size: 16px;
-      line-height: 1.3;
-      margin: 0;
-      color: var(--ink-dark);
-      letter-spacing: 0.5px;
-    }
-
-    .store-subtitle {
-      font-size: 11px;
-      color: var(--ink-muted);
-      margin: 4px 0 8px;
-    }
-
-    .route-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--emerald-bg);
-      color: var(--emerald);
-      border: 2px solid var(--emerald);
-      padding: 4px 10px;
-      font-family: var(--font-pixel);
-      font-size: 9px;
-      box-shadow: 2px 2px 0 rgba(31, 138, 91, 0.2);
-    }
-
-    .meta-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 3px;
-      font-size: 11px;
-      line-height: 1.5;
-      background: var(--paper-alt);
-      border: 2px solid #d7cfc0;
-      padding: 9px 11px;
-      margin-top: 12px;
-    }
-
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .meta-key {
-      color: var(--ink-muted);
-      white-space: nowrap;
-    }
-
-    .meta-val {
-      font-weight: 700;
-      text-align: right;
-      color: var(--ink-dark);
-    }
-
-    .meta-val.is-active {
-      color: var(--emerald);
-    }
-
-    .section-title {
-      font-family: var(--font-pixel);
-      font-size: 10px;
-      color: var(--wood-dark);
-      margin: 0 0 8px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .items-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      font-size: 11px;
-    }
-
-    .item-row {
-      display: flex;
-      align-items: baseline;
-      gap: 5px;
-    }
-
-    .item-name {
-      flex: 0 1 auto;
-      line-height: 1.35;
-    }
-
-    .item-dots {
-      flex: 1 1 auto;
-      min-width: 14px;
-      border-bottom: 2px dotted #b8b0a2;
-      transform: translateY(-2px);
-    }
-
-    .item-status {
-      flex: 0 0 auto;
-      font-family: var(--font-pixel);
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--emerald);
-    }
-
-    .item-status.is-unlocked {
-      background: var(--emerald);
-      color: #fff;
-      padding: 1px 5px;
-    }
-
-    .totals-box {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 2px solid var(--ink-dark);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .total-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .total-xp {
-      font-family: var(--font-pixel);
-      font-size: 11px;
-      color: var(--emerald);
-    }
-
-    /* Rubber Stamp */
-    .stamp-wrap {
-      display: flex;
-      justify-content: center;
-      margin: 16px 0 8px;
-      min-height: 62px;
-      align-items: center;
-    }
-
-    .qc-stamp {
-      display: inline-block;
-      padding: 7px 13px;
-      border: 3px solid var(--redstone);
-      outline: 2px dashed var(--redstone);
-      outline-offset: -6px;
-      color: var(--redstone);
-      background: rgba(184, 59, 50, 0.05);
-      text-align: center;
-      transform: rotate(-5.5deg) scale(1);
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-
-    .qc-stamp.is-stamped {
-      opacity: 0.94;
-      animation: stampSlam 0.38s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
-    }
-
-    @keyframes stampSlam {
-      0% { transform: rotate(-10deg) scale(2.1); opacity: 0; }
-      65% { transform: rotate(-5deg) scale(0.92); opacity: 1; }
-      100% { transform: rotate(-5.5deg) scale(1); opacity: 0.94; }
-    }
-
-    .stamp-main {
-      font-family: var(--font-pixel);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      display: block;
-    }
-
-    .stamp-sub {
-      font-family: var(--font-pixel);
-      font-size: 8px;
-      display: block;
-      margin-top: 2px;
-      opacity: 0.88;
-    }
-
-    /* =========================================
-       2. CARE LABEL CARD
-    ========================================= */
-    .care-label {
-      background: #f6f2e8;
-      border: 2px solid var(--ink-dark);
-      box-shadow: 3px 3px 0px #d5cdbc;
-      padding: 10px 12px;
-      position: relative;
-      margin-top: 8px;
-    }
-
-    .care-label-badge {
-      display: inline-block;
-      font-family: var(--font-pixel);
-      font-size: 8.5px;
-      background: var(--wood-main);
-      color: #fff;
-      padding: 2px 7px;
-      margin-bottom: 8px;
-      border: 1px solid var(--ink-dark);
-    }
-
-    .care-item {
-      font-size: 10.5px;
-      line-height: 1.48;
-      margin: 0 0 6px;
-      display: flex;
-      gap: 6px;
-    }
-
-    .care-item:last-child {
-      margin-bottom: 0;
-    }
-
-    .care-key {
-      font-weight: 700;
-      color: var(--wood-dark);
-      white-space: nowrap;
-    }
-
-    /* =========================================
-       3. TEAR-OFF COUPONS
-    ========================================= */
-    .coupons-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    @media (max-width: 360px) {
-      .coupons-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .coupon-card {
-      background: #fffdf7;
-      border: 2px dashed var(--wood-main);
-      padding: 9px 8px 8px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-      position: relative;
-      transition: transform 0.2s ease, opacity 0.25s ease, background 0.25s ease;
-      cursor: pointer;
-    }
-
-    .coupon-card:hover:not(.is-claimed) {
-      transform: translateY(-2px);
-      background: var(--emerald-bg);
-      border-color: var(--emerald);
-    }
-
-    .coupon-card.is-tearing {
-      animation: couponTear 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
-    }
-
-    @keyframes couponTear {
-      0% { transform: rotate(0deg) scale(1); }
-      30% { transform: rotate(-4deg) scale(0.96); }
-      65% { transform: rotate(3deg) translateY(5px); opacity: 0.7; }
-      100% { transform: rotate(0deg) scale(1); opacity: 0.72; }
-    }
-
-    .coupon-card.is-claimed {
-      background: #ebe6da;
-      border-style: solid;
-      border-color: #b7afa0;
-      opacity: 0.8;
-      cursor: default;
-    }
-
-    .coupon-top {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .coupon-title {
-      font-family: var(--font-pixel);
-      font-size: 8.5px;
-      line-height: 1.3;
-      color: var(--ink-dark);
-    }
-
-    .coupon-desc {
-      font-size: 9.5px;
-      color: var(--ink-muted);
-      line-height: 1.35;
-      margin: 0;
-    }
-
-    .coupon-btn {
-      font-family: var(--font-pixel);
-      font-size: 8.5px;
-      padding: 5px 6px;
-      border: 2px solid var(--ink-dark);
-      background: var(--emerald);
-      color: #fff;
-      cursor: pointer;
-      width: 100%;
-      box-shadow: 2px 2px 0px var(--ink-dark);
-      text-align: center;
-    }
-
-    .coupon-card.is-claimed .coupon-btn {
-      background: #d8d1c2;
-      color: var(--emerald);
-      box-shadow: none;
-      border-color: #8f8778;
-    }
-
-    .claim-time {
-      font-size: 8.5px;
-      color: var(--ink-muted);
-      text-align: center;
-      display: block;
-    }
-
-    /* =========================================
-       3B. MYSTERY SCRATCH CARD (COBBLESTONE)
-    ========================================= */
-    .scratch-wrap {
-      margin-top: 12px;
-      border: 3px solid var(--gold-dark);
-      background: var(--gold-bg);
-      padding: 6px;
-      box-shadow: 4px 4px 0px rgba(161, 98, 7, 0.25);
-    }
-
-    .scratch-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: var(--font-pixel);
-      font-size: 8.5px;
-      color: var(--gold-dark);
-      margin-bottom: 6px;
-      padding: 0 2px;
-    }
-
-    .scratch-stage {
-      position: relative;
-      width: 100%;
-      height: 126px;
-      border: 2px solid var(--ink-dark);
-      background: #fffdf5;
-      overflow: hidden;
-      user-select: none;
-    }
-
-    .scratch-reward {
-      position: absolute;
-      inset: 0;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 6px;
-    }
-
-    .reward-badge {
-      font-family: var(--font-pixel);
-      font-size: 9px;
-      background: var(--gold);
-      color: var(--ink-dark);
-      padding: 3px 8px;
-      border: 2px solid var(--ink-dark);
-    }
-
-    .reward-text {
-      font-size: 11px;
-      font-weight: 600;
-      line-height: 1.45;
-      color: var(--ink-dark);
-      margin: 0;
-    }
-
-    #scratchCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      cursor: crosshair;
-      touch-action: none;
-      transition: opacity 0.45s ease;
-      z-index: 3;
-    }
-
-    #scratchCanvas.is-revealed {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .scratch-pct {
-      font-family: var(--font-pixel);
-      font-size: 8px;
-      color: var(--gold-dark);
-    }
-
-    /* =========================================
-       4A. MINI JUKEBOX VOICE NOTE PLAYER
-    ========================================= */
-    .jukebox-box {
-      background: var(--paper-alt);
-      border: 2px solid var(--ink-dark);
-      padding: 10px 11px;
-      box-shadow: 3px 3px 0px #d5cdbc;
-    }
-
-    .jukebox-title {
-      font-family: var(--font-pixel);
-      font-size: 9px;
-      color: var(--wood-dark);
-      margin: 0 0 8px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .jukebox-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .play-btn {
-      width: 38px;
-      height: 38px;
-      flex-shrink: 0;
-      background: var(--wood-main);
-      color: #fff;
-      border: 2px solid var(--ink-dark);
-      box-shadow: 2px 2px 0px var(--ink-dark);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .play-btn:active {
-      transform: translate(1px, 1px);
-      box-shadow: 1px 1px 0px var(--ink-dark);
-    }
-
-    .jukebox-track {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .eq-bars {
-      display: flex;
-      align-items: flex-end;
-      gap: 4px;
-      height: 18px;
-    }
-
-    .eq-bar {
-      width: 6px;
-      height: 4px;
-      background: var(--emerald);
-      border: 1px solid var(--ink-dark);
-      transition: height 0.12s ease;
-    }
-
-    .jukebox-box.is-playing .eq-bar {
-      animation: eqBounce 0.6s ease-in-out infinite alternate;
-    }
-
-    .jukebox-box.is-playing .eq-bar:nth-child(2) { animation-delay: 0.12s; }
-    .jukebox-box.is-playing .eq-bar:nth-child(3) { animation-delay: 0.25s; }
-    .jukebox-box.is-playing .eq-bar:nth-child(4) { animation-delay: 0.08s; }
-    .jukebox-box.is-playing .eq-bar:nth-child(5) { animation-delay: 0.32s; }
-    .jukebox-box.is-playing .eq-bar:nth-child(6) { animation-delay: 0.18s; }
-    .jukebox-box.is-playing .eq-bar:nth-child(7) { animation-delay: 0.05s; }
-    .jukebox-box.is-playing .eq-bar:nth-child(8) { animation-delay: 0.28s; }
-
-    @keyframes eqBounce {
-      0% { height: 4px; }
-      100% { height: 18px; }
-    }
-
-    .progress-rail {
-      width: 100%;
-      height: 6px;
-      background: #ddd6c7;
-      border: 1px solid var(--ink-dark);
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      width: 0%;
-      height: 100%;
-      background: var(--emerald);
-    }
-
-    .jukebox-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 9px;
-      color: var(--ink-muted);
-    }
-
-    .micro-note {
-      font-size: 9px;
-      font-style: italic;
-      color: var(--ink-muted);
-      margin: 6px 0 0;
-    }
-
-    /* =========================================
-       4B. 5-STAR REVIEW & P.S. SLIP
-    ========================================= */
-    .review-box {
-      margin-top: 14px;
-      background: #fffdf7;
-      border: 2px dashed #a89f91;
-      padding: 11px;
-    }
-
-    .stars-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin: 6px 0 4px;
-    }
-
-    .star-btn {
-      background: none;
-      border: none;
-      padding: 2px;
-      cursor: pointer;
-      transition: transform 0.12s ease;
-    }
-
-    .star-btn:hover {
-      transform: scale(1.18);
-    }
-
-    .star-btn.is-active svg path {
-      fill: var(--gold);
-    }
-
-    .star-label {
-      font-family: var(--font-pixel);
-      font-size: 8.5px;
-      color: var(--gold-dark);
-      margin-bottom: 8px;
-      display: block;
-    }
-
-    .ps-textarea {
-      width: 100%;
-      min-height: 68px;
-      padding: 8px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      border: 2px solid var(--ink-dark);
-      background: var(--paper-cream);
-      color: var(--ink-dark);
-      resize: vertical;
-      outline: none;
-    }
-
-    .ps-textarea:focus {
-      border-color: var(--emerald);
-    }
-
-    .submit-ps-btn {
-      margin-top: 8px;
-      width: 100%;
-      font-family: var(--font-pixel);
-      font-size: 9.5px;
-      padding: 8px 10px;
-      background: var(--emerald);
-      color: #fff;
-      border: 2px solid var(--ink-dark);
-      box-shadow: 3px 3px 0px var(--ink-dark);
-      cursor: pointer;
-    }
-
-    .submit-ps-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0px var(--ink-dark);
-    }
-
-    .saved-slip {
-      margin-top: 10px;
-      padding: 9px 10px;
-      background: var(--emerald-bg);
-      border: 2px solid var(--emerald);
-      font-size: 10.5px;
-      line-height: 1.45;
-      display: none;
-    }
-
-    .saved-slip.is-visible {
-      display: block;
-      animation: fadePop 0.3s ease;
-    }
-
-    @keyframes fadePop {
-      0% { transform: scale(0.95); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    .saved-slip-head {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--font-pixel);
-      font-size: 8.5px;
-      color: var(--emerald);
-      margin-bottom: 4px;
-    }
-
-    /* =========================================
-       4C. BARCODE & FOOTER
-    ========================================= */
-    .barcode-section {
-      text-align: center;
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 2px dashed #a89f91;
-    }
-
-    .barcode-svg {
-      width: 100%;
-      max-width: 240px;
-      height: 46px;
-      display: block;
-      margin: 0 auto 4px;
-    }
-
-    .barcode-code {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 2px;
-      color: var(--ink-dark);
-      font-weight: 700;
-    }
-
-    .receipt-footer-msg {
-      margin-top: 10px;
-      font-size: 10px;
-      color: var(--ink-muted);
-      line-height: 1.5;
-    }
-
-    .receipt-thanks {
-      margin-top: 6px;
-      font-family: var(--font-pixel);
-      font-size: 9px;
-      color: var(--wood-dark);
-    }
-
-    /* =========================================
-       PREVIEW CONTROLS (Outside Receipt)
-    ========================================= */
-    .preview-controls {
-      margin-top: 22px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      width: 100%;
-      max-width: 404px;
-    }
-
-    .ctrl-btn {
-      font-family: var(--font-pixel);
-      font-size: 9px;
-      padding: 9px 12px;
-      background: var(--paper-cream);
-      color: var(--ink-dark);
-      border: 2px solid var(--ink-dark);
-      box-shadow: 3px 3px 0px var(--shadow-pixel);
-      cursor: pointer;
-    }
-
-    .ctrl-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: 1px 1px 0px var(--shadow-pixel);
-    }
-
-    /* Toast feedback (no alert()) */
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--ink-dark);
-      color: #fff;
-      font-family: var(--font-pixel);
-      font-size: 9px;
-      padding: 8px 14px;
-      border: 2px solid var(--emerald-bright);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.2s ease;
-      z-index: 200;
-      text-align: center;
-      max-width: 90vw;
-    }
-
-    .toast.is-show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* Pixel Confetti / XP Particle Layer */
-    .particle-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 150;
-      overflow: hidden;
-    }
-
-    .xp-particle {
-      position: absolute;
-      width: 7px;
-      height: 7px;
-      border: 1px solid rgba(44, 40, 37, 0.5);
-      will-change: transform, opacity;
-    }
-
-    .xp-text {
-      position: fixed;
-      font-family: var(--font-pixel);
-      font-size: 11px;
-      color: var(--emerald);
-      text-shadow: 1px 1px 0 #fff, -1px -1px 0 #fff;
-      pointer-events: none;
-      z-index: 160;
-      animation: xpFloatUp 0.9s ease-out forwards;
-    }
-
-    @keyframes xpFloatUp {
-      0% { transform: translate(-50%, 0); opacity: 1; }
-      100% { transform: translate(-50%, -36px); opacity: 0; }
-    }
-  </style>
-</head>
-<body>
-  <!-- Subtle daylight meadow pixel decorations -->
-  <div class="meadow-decor" aria-hidden="true">
-    <span class="pixel-float" style="top:12%; left:8%; background:#34c77b;"></span>
-    <span class="pixel-float" style="top:24%; right:10%; background:#eab308; animation-delay:1.2s;"></span>
-    <span class="pixel-float" style="top:58%; left:5%; background:#8b6239; animation-delay:2.1s;"></span>
-    <span class="pixel-float" style="top:72%; right:6%; background:#34c77b; animation-delay:0.7s;"></span>
-    <span class="pixel-float" style="top:86%; left:14%; background:#eab308; animation-delay:3s;"></span>
-  </div>
-
-  <!-- Top-right SFX Pill Toggle -->
-  <div class="sfx-bar">
-    <button type="button" id="sfxToggle" class="sfx-btn" aria-pressed="false">
-      <span class="sfx-dot"></span>
-      <span id="sfxLabel">SFX: OFF</span>
-    </button>
-  </div>
-
-  <main class="page-wrap">
-    <!-- Pixel Thermal Printer Dispenser -->
-    <header class="printer-unit" aria-label="Thermal Printer Dispenser">
-      <div class="printer-body">
-        <div class="printer-wood-trim"></div>
-        <div class="printer-top-row">
-          <div class="printer-brand">
-            <!-- Tiny pixel printer icon -->
-            <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="3" y="1" width="10" height="4" fill="#fcf9f2" stroke="#2c2825" stroke-width="1"/>
-              <rect x="1" y="5" width="14" height="7" fill="#a87b4d" stroke="#2c2825" stroke-width="1"/>
-              <rect x="3" y="9" width="10" height="6" fill="#fcf9f2" stroke="#2c2825" stroke-width="1"/>
-              <rect x="11" y="6" width="2" height="2" fill="#34c77b"/>
-            </svg>
-            <span>QC-PRINTER v1.0</span>
-          </div>
-          <div class="printer-leds">
-            <span class="led-emerald"></span>
-            <span>ONLINE</span>
-          </div>
-        </div>
-        <div class="printer-slot"></div>
-      </div>
-    </header>
-
-    <!-- Rolling Receipt Paper Viewport -->
-    <section class="receipt-viewport" aria-label="Struk Quality Control">
-      <article id="receiptPaper" class="receipt-paper is-printing">
-        <div class="receipt-inner">
-          <!-- 1. OPENING & HEADER -->
-          <div class="header-box">
-            <div class="header-emblem" aria-hidden="true">
-              <!-- Pixel Emerald -->
-              <svg width="18" height="18" viewBox="0 0 12 12" shape-rendering="crispEdges">
-                <rect x="4" y="1" width="4" height="1" fill="#1f8a5b"/>
-                <rect x="3" y="2" width="6" height="1" fill="#34c77b"/>
-                <rect x="2" y="3" width="8" height="6" fill="#34c77b"/>
-                <rect x="3" y="3" width="2" height="4" fill="#a7f3d0"/>
-                <rect x="3" y="9" width="6" height="1" fill="#1f8a5b"/>
-                <rect x="4" y="10" width="4" height="1" fill="#14532d"/>
-              </svg>
-              <!-- Pixel Heart -->
-              <svg width="18" height="18" viewBox="0 0 12 12" shape-rendering="crispEdges">
-                <rect x="2" y="2" width="3" height="2" fill="#b83b32"/>
-                <rect x="7" y="2" width="3" height="2" fill="#b83b32"/>
-                <rect x="1" y="3" width="10" height="3" fill="#dc4f45"/>
-                <rect x="2" y="6" width="8" height="2" fill="#b83b32"/>
-                <rect x="3" y="8" width="6" height="1" fill="#b83b32"/>
-                <rect x="4" y="9" width="4" height="1" fill="#8c261f"/>
-                <rect x="5" y="10" width="2" height="1" fill="#8c261f"/>
-              </svg>
-            </div>
-            <h1 class="store-title">TOKO TEMU • LAB QC</h1>
-            <p class="store-subtitle">Tasya &amp; Fairuz | Divisi Reuni</p>
-            <div class="route-badge">Madiun ⇄ Bekasi/Bogor</div>
-          </div>
-
-          <div class="meta-grid">
-            <div class="meta-row">
-              <span class="meta-key">NO. ORDER :</span>
-              <span class="meta-val">#REUNI-2026</span>
-            </div>
-            <div class="meta-row">
-              <span class="meta-key">EDISI     :</span>
-              <span class="meta-val">Liburan Semester</span>
-            </div>
-            <div class="meta-row">
-              <span class="meta-key">PENERIMA  :</span>
-              <span class="meta-val">Fairuz Azri</span>
-            </div>
-            <div class="meta-row">
-              <span class="meta-key">PENGIRIM  :</span>
-              <span class="meta-val">Tasya</span>
-            </div>
-            <div class="meta-row">
-              <span class="meta-key">STATUS    :</span>
-              <span class="meta-val is-active">0 KM — ACTIVE</span>
-            </div>
-          </div>
-
-          <hr class="pixel-divider" />
-
-          <h2 class="section-title">
-            <svg width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="1" y="1" width="10" height="10" fill="#a87b4d" stroke="#2c2825" stroke-width="1"/>
-              <rect x="3" y="3" width="6" height="2" fill="#fcf9f2"/>
-              <rect x="3" y="6" width="6" height="2" fill="#fcf9f2"/>
-            </svg>
-            RINCIAN TRANSAKSI LDR
-          </h2>
-
-          <div class="items-list">
-            <div class="item-row">
-              <span class="item-name">1x Sabar nunggu weekend</span>
-              <span class="item-dots"></span>
-              <span class="item-status">LUNAS</span>
-            </div>
-            <div class="item-row">
-              <span class="item-name">482x Chat "Udah makan belum?"</span>
-              <span class="item-dots"></span>
-              <span class="item-status">LUNAS</span>
-            </div>
-            <div class="item-row">
-              <span class="item-name">99x VC nge-lag tapi lanjut</span>
-              <span class="item-dots"></span>
-              <span class="item-status">LUNAS</span>
-            </div>
-            <div class="item-row">
-              <span class="item-name">1x Kangen dadakan tengah malam</span>
-              <span class="item-dots"></span>
-              <span class="item-status">LUNAS</span>
-            </div>
-            <div class="item-row">
-              <span class="item-name">1x Paket Ketemu Langsung</span>
-              <span class="item-dots"></span>
-              <span class="item-status is-unlocked">UNLOCKED</span>
-            </div>
-          </div>
-
-          <div class="totals-box">
-            <div class="total-row">
-              <span>SISA JARAK</span>
-              <span>0 KM</span>
-            </div>
-            <div class="total-row">
-              <span>EXP REUNI</span>
-              <span class="total-xp">+9999 XP</span>
-            </div>
-          </div>
-
-          <!-- Tilted Rubber Stamp -->
-          <div class="stamp-wrap">
-            <div id="qcStamp" class="qc-stamp">
-              <span class="stamp-main">LOLOS UJI QC: SIAP JALAN</span>
-              <span class="stamp-sub">VERIFIED • DES 2026</span>
-            </div>
-          </div>
-
-          <!-- 2. CARE LABEL SINGKAT -->
-          <div class="care-label">
-            <span class="care-label-badge">[ CARE LABEL &amp; GARANSI ]</span>
-            <p class="care-item">
-              <span class="care-key">PERHATIAN:</span>
-              <span>Kalau unit mendadak diem atau lowbat, segera isi ulang pakai kopi atau makan bareng.</span>
-            </p>
-            <p class="care-item">
-              <span class="care-key">GARANSI:</span>
-              <span>Bebas gangguan sinyal &amp; layar nge-lag berlaku selama liburan semester.</span>
-            </p>
-            <p class="care-item">
-              <span class="care-key">SARAN:</span>
-              <span>Jangan di-skip foto bareng sebelum pulang.</span>
-            </p>
-          </div>
-
-          <!-- 3. KUPON SOBEK + SCRATCH CARD -->
-          <div class="tear-divider">
-            <!-- Pixel scissors -->
-            <svg width="14" height="12" viewBox="0 0 14 12" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="1" y="1" width="3" height="3" fill="none" stroke="#8b6239" stroke-width="1"/>
-              <rect x="1" y="8" width="3" height="3" fill="none" stroke="#8b6239" stroke-width="1"/>
-              <rect x="4" y="3" width="4" height="2" fill="#2c2825"/>
-              <rect x="4" y="7" width="4" height="2" fill="#2c2825"/>
-              <rect x="8" y="5" width="5" height="2" fill="#2c2825"/>
-            </svg>
-            <span>POTONG / TAP KUPON</span>
-          </div>
-
-          <div id="couponsGrid" class="coupons-grid"></div>
-
-          <!-- Mystery Scratch Card -->
-          <div class="scratch-wrap">
-            <div class="scratch-header">
-              <span>★ BLOK MISTERI</span>
-              <span id="scratchPct" class="scratch-pct">0% DIGOSOK</span>
-            </div>
-            <div class="scratch-stage" id="scratchStage">
-              <div class="scratch-reward">
-                <span class="reward-badge">SIDE QUEST UNLOCKED!</span>
-                <p class="reward-text">
-                  Foto candid berdua dalam 10 detik setelah scan QR ini + 1x High-Five tanda misi LDR resmi selesai!
-                </p>
-              </div>
-              <canvas id="scratchCanvas" aria-label="Gosok blok misteri ini"></canvas>
-            </div>
-          </div>
-
-          <hr class="pixel-divider" />
-
-          <!-- 4A. MINI JUKEBOX VOICE NOTE -->
-          <div id="jukeboxBox" class="jukebox-box">
-            <h3 class="jukebox-title">
-              <svg width="14" height="14" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true">
-                <rect x="1" y="2" width="12" height="11" fill="#8b6239" stroke="#2c2825" stroke-width="1"/>
-                <rect x="3" y="4" width="8" height="2" fill="#2c2825"/>
-                <rect x="4" y="8" width="2" height="3" fill="#eab308"/>
-                <rect x="8" y="7" width="2" height="4" fill="#34c77b"/>
-              </svg>
-              P.S. SUARA DARI TASYA
-            </h3>
-            <div class="jukebox-controls">
-              <button type="button" id="playVoiceBtn" class="play-btn" aria-label="Putar atau jeda pesan suara">
-                <svg id="playIcon" width="14" height="14" viewBox="0 0 12 12" shape-rendering="crispEdges">
-                  <polygon points="2,1 11,6 2,11" fill="#fcf9f2"/>
-                </svg>
-              </button>
-              <div class="jukebox-track">
-                <div class="eq-bars" aria-hidden="true">
-                  <span class="eq-bar"></span>
-                  <span class="eq-bar"></span>
-                  <span class="eq-bar"></span>
-                  <span class="eq-bar"></span>
-                  <span class="eq-bar"></span>
-                  <span class="eq-bar"></span>
-                  <span class="eq-bar"></span>
-                  <span class="eq-bar"></span>
-                </div>
-                <div class="progress-rail">
-                  <div id="voiceProgress" class="progress-fill"></div>
-                </div>
-                <div class="jukebox-meta">
-                  <span id="voiceStatus">SIAP DIPUTAR</span>
-                  <span id="voiceTimer">0:00 / 0:18</span>
-                </div>
-              </div>
-            </div>
-            <p class="micro-note">(Preview audio — ganti dengan file voicenote.mp3 nanti)</p>
-          </div>
-
-          <!-- 4B. 5-STAR REVIEW & P.S. BALASAN -->
-          <div class="review-box">
-            <h3 class="section-title" style="margin-bottom: 4px;">
-              BERI ULASAN &amp; P.S. BALASAN
-            </h3>
-            <div class="stars-row" id="starsRow" role="group" aria-label="Rating bintang">
-              <!-- Populated by JS -->
-            </div>
-            <span id="starLabel" class="star-label">PILIH BINTANG (1–5)</span>
-            <textarea
-              id="psTextarea"
-              class="ps-textarea"
-              placeholder="Tulis P.S. balasan atau kesan pertemuan hari ini..."
-            ></textarea>
-            <button type="button" id="submitPsBtn" class="submit-ps-btn">
-              KIRIM &amp; CETAK P.S.
-            </button>
-
-            <div id="savedSlip" class="saved-slip" aria-live="polite">
-              <div class="saved-slip-head">
-                <span id="savedSlipRating">★ 5/5</span>
-                <span id="savedSlipTime">—</span>
-              </div>
-              <div id="savedSlipMsg"></div>
-              <div class="micro-note" style="margin-top:5px;">
-                (Disimpan lokal di perangkat — siap disambung Firebase)
-              </div>
-            </div>
-          </div>
-
-          <!-- 4C. BARCODE PENUTUP -->
-          <div class="barcode-section">
-            <svg id="barcodeSvg" class="barcode-svg" viewBox="0 0 220 46" aria-hidden="true"></svg>
-            <div class="barcode-code">2026-LDR-000KM-OK</div>
-            <p class="receipt-footer-msg">
-              Simpan sebagai bukti garansi ketemu langsung. ♥
-            </p>
-            <div class="receipt-thanks">TERIMA KASIH SUDAH DATANG!</div>
-          </div>
-        </div>
-
-        <!-- Pixelated sawtooth jagged bottom edge -->
-        <svg class="receipt-bottom-edge" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true">
-          <path
-            d="M0,0 L400,0 L400,2 L390,11 L380,2 L370,11 L360,2 L350,11 L340,2 L330,11 L320,2 L310,11 L300,2 L290,11 L280,2 L270,11 L260,2 L250,11 L240,2 L230,11 L220,2 L210,11 L200,2 L190,11 L180,2 L170,11 L160,2 L150,11 L140,2 L130,11 L120,2 L110,11 L100,2 L90,11 L80,2 L70,11 L60,2 L50,11 L40,2 L30,11 L20,2 L10,11 L0,2 Z"
-            fill="#fcf9f2"
-          />
-          <path
-            d="M0,2 L10,11 L20,2 L30,11 L40,2 L50,11 L60,2 L70,11 L80,2 L90,11 L100,2 L110,11 L120,2 L130,11 L140,2 L150,11 L160,2 L170,11 L180,2 L190,11 L200,2 L210,11 L220,2 L230,11 L240,2 L250,11 L260,2 L270,11 L280,2 L290,11 L300,2 L310,11 L320,2 L330,11 L340,2 L350,11 L360,2 L370,11 L380,2 L390,11 L400,2"
-            fill="none"
-            stroke="#2c2825"
-            stroke-width="2"
-          />
-        </svg>
-      </article>
-    </section>
-
-    <!-- Preview Controls for Tasya (Outside Receipt) -->
-    <div class="preview-controls" aria-label="Kontrol Preview">
-      <button type="button" id="replayPrintBtn" class="ctrl-btn">↻ Ulangi Animasi Print</button>
-      <button type="button" id="resetAllBtn" class="ctrl-btn">⟲ Reset Kupon &amp; Scratch</button>
-    </div>
-  </main>
-
-  <div id="particleLayer" class="particle-layer" aria-hidden="true"></div>
-  <div id="toast" class="toast" role="status"></div>
-
-  <script>
-    /* =========================================
-       LOCAL STORAGE KEYS & DATA
-    ========================================= */
-    const STORAGE_KEYS = {
-      coupons: "tokotemu_qc_coupons_v1",
-      scratch: "tokotemu_qc_scratch_v1",
-      review: "tokotemu_qc_review_v1"
-    };
-
-    const COUPONS_DATA = [
-      {
-        id: "makan",
-        title: "BEBAS MILIH MAKAN",
-        desc: 'Tanpa kata "terserah" (1x pakai)',
-        icon: `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="2" y="2" width="8" height="2" fill="#d97706"/><rect x="1" y="5" width="10" height="2" fill="#1f8a5b"/><rect x="2" y="8" width="8" height="2" fill="#b45309"/></svg>`
-      },
-      {
-        id: "fotobox",
-        title: "FOTO BOX GAYA ANEH",
-        desc: "Wajib 1 pose paling random",
-        icon: `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="3" width="10" height="7" fill="#5e3f21"/><rect x="4" y="1" width="4" height="2" fill="#8b6239"/><rect x="4" y="5" width="4" height="4" fill="#a7f3d0"/></svg>`
-      },
-      {
-        id: "cerita",
-        title: "SESI CERITA BEBAS",
-        desc: "Curhat tanpa disela & fokus",
-        icon: `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="2" width="10" height="6" fill="#34c77b"/><rect x="3" y="8" width="2" height="2" fill="#34c77b"/><rect x="3" y="4" width="6" height="1" fill="#fcf9f2"/><rect x="3" y="6" width="4" height="1" fill="#fcf9f2"/></svg>`
-      },
-      {
-        id: "kopi",
-        title: "RECHARGE KOPI / JAJAN",
-        desc: "Traktir minuman favorit",
-        icon: `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="2" y="4" width="6" height="6" fill="#8b6239"/><rect x="8" y="5" width="2" height="3" fill="none" stroke="#8b6239" stroke-width="1"/><rect x="4" y="1" width="1" height="2" fill="#b9b8b0"/><rect x="6" y="2" width="1" height="1" fill="#b9b8b0"/></svg>`
-      }
-    ];
-
-    const STAR_LABELS = {
-      1: "1/5 — BUTUH KOPI CEPAT",
-      2: "2/5 — LUMAYAN, LANJUT",
-      3: "3/5 — SERU BANGET",
-      4: "4/5 — KANGEN TEROBATI",
-      5: "5/5 — TERBAIK!"
-    };
-
-    /* =========================================
-       WEB AUDIO API SYNTH (No external files)
-    ========================================= */
-    const SoundEngine = {
-      ctx: null,
-      enabled: false,
-      ensureContext() {
-        if (!this.ctx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) this.ctx = new AudioCtx();
+/* NENG’MART: supermarket kotak-kotak. Pasang di index.html sebelum </body> */
+(() => {
+const MIN = 3;
+let AC;
+let senyap;
+function wavSenyap() {
+  const b = new DataView(new ArrayBuffer(8044)), t = (o, v) => [...v].forEach((ch, i) => b.setUint8(o + i, ch.charCodeAt(0)));
+  t(0, "RIFF"); b.setUint32(4, 8036, true); t(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+  b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); t(36, "data"); b.setUint32(40, 8000, true);
+  for (let i = 44; i < 8044; i++) b.setUint8(i, 128);
+  return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+}
+let hening;
+function buatHening() {
+  const n = 4000, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer);
+  const t = (o, x) => [...x].forEach((c, i) => b[o + i] = c.charCodeAt(0));
+  t(0, "RIFF"); v.setUint32(4, 36 + n, true); t(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); t(36, "data"); v.setUint32(40, n, true);
+  const a = new Audio(URL.createObjectURL(new Blob([b], { type: "audio/wav" })));
+  a.loop = true; a.setAttribute("playsinline", ""); return a;
+}
+function bukaSuara() {
+  try {
+    if (!senyap) { senyap = new Audio(wavSenyap()); senyap.loop = true; senyap.setAttribute("playsinline", ""); }
+    if (senyap.paused) senyap.play().catch(() => {});
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state !== "running") AC.resume();
+    hening = hening || buatHening();
+    if (hening.paused) hening.play().catch(() => {});
+    if (typeof SoundEngine !== "undefined" && SoundEngine.enabled) SoundEngine.ensureContext();
+  } catch (e) {}
+}
+["pointerdown", "touchend", "click"].forEach(n => addEventListener(n, bukaSuara, { capture: true, passive: true }));
+function bunyi(f, d = 0.05, tipe = "square", tunda = 0) {
+  if (!AC) return;
+  const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + tunda;
+  o.type = tipe; o.frequency.value = f;
+  g.gain.setValueAtTime(0.3, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  o.connect(g); g.connect(AC.destination);
+  o.start(t); o.stop(t + d);
+}
+const belPintu = () => [784, 988, 1175, 988, 1568].forEach((f, i) => bunyi(f, 0.45, "sine", i * 0.17));
+function ketik(el, teksnya) {
+  clearInterval(el._i);
+  const a = Array.from(teksnya);
+  let i = 0;
+  el.textContent = "";
+  return new Promise(ok => el._i = setInterval(() => {
+    if (a[i] && a[i] !== " ") bunyi(520 + Math.random() * 300, 0.04);
+    el.textContent += a[i++] || "";
+    if (i >= a.length) { clearInterval(el._i); ok(); }
+  }, 40));
+}
+
+let dipungut = 0, strip = null, topping = "", skor = 0, skorAdu = null;
+const P = {k:"#2a1a3e",r:"#ff3b3b",p:"#ff8fb3",s:"#ffd0aa",h:"#3b2216",b:"#2f6bff",y:"#ffd60a",w:"#fff",o:"#9b5cff",q:"#ff5fa8"};
+function sprite(rows) {
+  const lebar = Math.max(...rows.map(r => r.length)), c = document.createElement("canvas");
+  c.width = (lebar + 2) * 8; c.height = (rows.length + 2) * 8;
+  const x = c.getContext("2d"), ada = (i, j) => P[(rows[j] || "")[i]];
+  for (let j = -1; j <= rows.length; j++) for (let i = -1; i <= lebar; i++) {
+    const w = ada(i, j) || ((ada(i - 1, j) || ada(i + 1, j) || ada(i, j - 1) || ada(i, j + 1)) && P.k);
+    if (w) { x.fillStyle = w; x.fillRect((i + 1) * 8, (j + 1) * 8, 8, 8); }
+  }
+  return c;
+}
+const S = {
+  mpui: sprite([".rr......rr.","rpprrrrrrppr",".rrrrrrrrrr.",".rkwrrrrkwr.",".rrrpppprrr.",".rrrpkkprrr.","..rrrppprr..","..rrrrrrrr..",".rrrppppprr.",".rr.rrrr.rr.","...rr..rr..."]),
+  fai: sprite(["....hhhhhh....","..hhhhhhhhhh..",".hhhhhhhhhhhh.",".hhhsssshhshh.",".hssssssssssh.",".sskwsssskwss.",".sskksssskkss.",".sppsskksspps.","..ssssssssss..","....bbwwbb....","..sbbbbbbbbs..","....bbbbbb....","....kk..kk...."]),
+  caca: sprite(["....oooooo....","..oooooooooo..",".oooooooooyyo.",".oossssssssoo.",".osssssssssso.",".oskwsssskwso.",".oskksssskkso.",".oppsskkssppo.","..oossssssoo..","...oooooooo...","..sqqooooqqs..","...qqqqqqqq...","....kk..kk...."])
+};
+const NAMA = { fai: "Fai", caca: "Caca", mpui: "Mpui" };
+const gambarSprite = (n, w) => `<span style="display:inline-block;text-align:center;font-size:12px"><b style="display:block;background:#fff;border:2px solid #2a1a3e;border-radius:10px;padding:0 6px;margin-bottom:4px">${NAMA[n]} ♥</b><img alt="${NAMA[n]}" width="${w}" style="image-rendering:pixelated" src="${S[n].toDataURL()}"></span>`;
+const dunia = () => [0,1,2].map(i => `<i class="awan" style="top:${6+i*17}%;animation-duration:${14+i*6}s;animation-delay:-${i*7}s"></i>`).join("") + [8,76,86].map((l,i) => `<i class="blok" style="left:${l}%;top:${[18,12,58][i]}%">★</i>`).join("") + `<i class="bukit" style="left:-60px"></i><i class="bukit" style="right:-70px"></i>`;
+function gantiNama() {
+  const w = document.createTreeWalker(document.body, 4); let n;
+  while ((n = w.nextNode())) if (!n.parentNode.closest("script,style")) n.nodeValue = n.nodeValue.replace(/Fairuz( Azri)?/gi, "Fai").replace(/Tasya/gi, "Caca").replace(/TOKO TEMU( • LAB QC)?/gi, "NENG’MART");
+  document.title = "Neng’mart";
+}
+gantiNama();
+
+function intro(mulaiBelanja) {
+  const d = document.createElement("div");
+  d.id = "t-intro";
+  document.getElementById("toko").append(d);
+  d.innerHTML = `${dunia()}<div class="judul">NENG’<br>MART</div>
+    <div class="splash">Edisi kangen!</div>
+    <div class="teman">${gambarSprite("fai",80)} ${gambarSprite("mpui",96)} ${gambarSprite("caca",80)}</div>
+    <button class="batu">▶ PLAY</button>`;
+  const tes = document.createElement("button");
+  tes.textContent = "🔊 Tes suara";
+  tes.onclick = () => { bukaSuara(); belPintu(); };
+  d.append(tes);
+  const izin = document.createElement("div");
+  izin.id = "izin";
+  izin.innerHTML = `<div class="kartu"><h3>🔊 Izinkan suara?</h3><p>Neng’mart lebih seru kalau bunyi. Naikkan volume HP dulu, ya.</p><button class="batu">Nyalakan suara</button></div>`;
+  d.append(izin);
+  izin.querySelector("button").onclick = () => { bukaSuara(); belPintu(); setTimeout(() => izin.remove(), 900); };
+  d.querySelector("button").onclick = async () => {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    AC.resume();
+    d.innerHTML = `${dunia()}<div class="kartu"><h3>📜 Petunjuk</h3><p></p><button class="batu" hidden>Gas berangkat! 🚗</button></div>`;
+    const b = d.querySelector("button");
+    b.onclick = () => jalan(d, mulaiBelanja);
+    await ketik(d.querySelector("p"), "Pemain: Fai 👦🏻 dan Caca 👧🏻, ditemani Mpui si beruang merah 🧸\n\n1. Nyetir ke Neng’mart pakai ◀ ▶. Ambil hati, hindari mobil lain.\n2. Di toko, jalan pakai panah. Masukkan minimal 3 barang ke tas.\n3. Cari hati emas yang ngumpet.\n4. Wajib foto berdua di PHOTOBOOTH.\n5. Jawab 3 kuis Kasir Caca, bayar, lalu simpan struk dan Wrapped-nya.");
+    b.hidden = false;
+  };
+}
+
+function jalan(d, selesaiJalan) {
+  d.innerHTML = `<canvas width="300" height="420" style="position:static;width:min(300px,82vw);height:auto;border:3px solid #2a1a3e"></canvas><div class="kartu"><p></p></div><div style="display:flex;gap:40px"><button class="batu">◀</button><button class="batu">▶</button></div>`;
+  const x = d.querySelector("canvas").getContext("2d"), p = d.querySelector("p"), say = t => ketik(p, t);
+  let lane = 1, dist = 0, benda = [], spawn = 0, wait = 0, lit = false, hit = 0, lalu = performance.now();
+  dipungut = 0;
+  const pindah = n => { lane = Math.max(0, Math.min(2, lane + n)); bunyi(300, 0.06); };
+  d.querySelectorAll("button").forEach((b, i) => b.onclick = () => pindah(i ? 1 : -1));
+  const tombol = e => { if (e.key === "ArrowLeft") pindah(-1); if (e.key === "ArrowRight") pindah(1); };
+  addEventListener("keydown", tombol);
+  const box = (w, a, b, pw, ph) => { x.fillStyle = w; x.fillRect(a, b, pw, ph); };
+  const car = (a, b, w) => { box(P.k,a-26,b+8,52,18); box(P.k,a-26,b+48,52,18); box(P.k,a-23,b-3,46,80); box(w,a-20,b,40,74); box("#bdf0ff",a-15,b+16,30,18); box(P.y,a-16,b+2,8,6); box(P.y,a+8,b+2,8,6); };
+  const tulis = (t, a, b, u, w) => { x.font = `bold ${u}px Silkscreen, monospace`; x.textAlign = "center"; x.fillStyle = w; x.fillText(t, a, b); };
+  const gedung = (a, b, w, i) => {
+    box(P.k,a,b,w,92); box(["#ff8fb3","#ffd60a","#9b5cff","#38c8ff","#ff9f1c"][i],a+2,b+2,w-4,88);
+    for (let j = 0; j < 2; j++) for (let n = 8; n < w - 12; n += 22) box("#fff",a+n,b+10+j*22,12,13);
+    for (let n = 2; n < w - 2; n += 8) box(n % 16 < 8 ? "#fff" : P.r,a+n,b+56,8,9);
+    tulis(["KOPI","ROTI","FOTO","ES","BUNGA"][i],a+w/2,b+82,10,P.k);
+  };
+  let p01 = 0, awal = 0;
+  say("Mpui: Sabuk pengaman dulu. Aku sudah, walau kependekan.");
+  (function frame(now) {
+    const k = Math.max(0, Math.min(3, (now - lalu) / 16.7)); lalu = now;
+    if (!lit && dist >= 50) { lit = true; wait = 200; say("Mpui: Lampu merah. Waktu yang pas buat pura-pura nggak saling lirik."); }
+    if (wait > 0) { wait -= k; if (wait <= 0) { bunyi(880, 0.2); say("Lampu hijau. Neng’mart ada di kanan jalan."); } }
+    else if (dist < 100) {
+      dist = Math.min(100, dist + 0.09 * k); spawn -= k; hit -= k;
+      if (spawn <= 0 && dist < 85) { spawn = 55; benda.push({ l: Math.random() * 3 | 0, y: -90, h: Math.random() < 0.4 }); }
+      benda.forEach(o => {
+        o.y += 3.6 * k;
+        if (!o.done && o.l === lane && o.y > (o.h ? 300 : 250) && o.y < 390) {
+          o.done = 1;
+          if (o.h) { dipungut++; bunyi(1046, 0.12); }
+          else if (hit <= 0) { hit = 60; bunyi(90, 0.3); say("Mpui: Itu mobil orang, bukan mainan."); }
         }
-        if (this.ctx && this.ctx.state === "suspended") {
-          this.ctx.resume().catch(() => {});
-        }
-      },
-      toggle() {
-        this.enabled = !this.enabled;
-        if (this.enabled) {
-          this.ensureContext();
-          this.playPop(620, 0.08);
-        }
-        return this.enabled;
-      },
-      playPop(freq = 520, dur = 0.09, type = "square") {
-        if (!this.enabled) return;
-        this.ensureContext();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.4, now + dur);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + dur);
-      },
-      playXpChime() {
-        if (!this.enabled) return;
-        this.ensureContext();
-        if (!this.ctx) return;
-        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-          setTimeout(() => this.playPop(f, 0.11, "triangle"), idx * 65);
-        });
-      },
-      playPrinterTick() {
-        if (!this.enabled) return;
-        this.ensureContext();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = "square";
-        osc.frequency.setValueAtTime(140 + Math.random() * 45, now);
-        gain.gain.setValueAtTime(0.02, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.03);
-      },
-      playStampThud() {
-        if (!this.enabled) return;
-        this.ensureContext();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(135, now);
-        osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.19);
-      }
-    };
-
-    /* =========================================
-       HELPERS: TOAST, PARTICLES, TIME
-    ========================================= */
-    const toastEl = document.getElementById("toast");
-    let toastTimer = null;
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add("is-show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove("is-show"), 2200);
-    }
-
-    function formatNowTime() {
-      const d = new Date();
-      return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-    }
-
-    function spawnPixelBurst(x, y, colors = ["#34c77b", "#eab308", "#1f8a5b", "#b83b32"], count = 14) {
-      const layer = document.getElementById("particleLayer");
-      for (let i = 0; i < count; i++) {
-        const el = document.createElement("span");
-        el.className = "xp-particle";
-        el.style.left = x + "px";
-        el.style.top = y + "px";
-        el.style.background = colors[Math.floor(Math.random() * colors.length)];
-        layer.appendChild(el);
-
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
-        const speed = 40 + Math.random() * 65;
-        const dx = Math.cos(angle) * speed;
-        const dy = Math.sin(angle) * speed - 20;
-
-        el.animate(
-          [
-            { transform: "translate(0, 0) scale(1)", opacity: 1 },
-            { transform: `translate(${dx}px, ${dy + 40}px) scale(0.4)`, opacity: 0 }
-          ],
-          { duration: 600 + Math.random() * 250, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }
-        ).onfinish = () => el.remove();
-      }
-    }
-
-    function spawnXpLabel(x, y, text = "+100 XP") {
-      const el = document.createElement("div");
-      el.className = "xp-text";
-      el.textContent = text;
-      el.style.left = x + "px";
-      el.style.top = y + "px";
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 950);
-    }
-
-    /* =========================================
-       PRINT ANIMATION & STAMP
-    ========================================= */
-    const receiptPaper = document.getElementById("receiptPaper");
-    const qcStamp = document.getElementById("qcStamp");
-    let printTickInterval = null;
-    let stampTimeout = null;
-
-    function runPrintAnimation() {
-      clearInterval(printTickInterval);
-      clearTimeout(stampTimeout);
-
-      qcStamp.classList.remove("is-stamped");
-      receiptPaper.classList.remove("is-printing");
-      void receiptPaper.offsetWidth; // reflow to restart animation
-      receiptPaper.classList.add("is-printing");
-
-      let ticks = 0;
-      printTickInterval = setInterval(() => {
-        SoundEngine.playPrinterTick();
-        ticks++;
-        if (ticks >= 18) clearInterval(printTickInterval);
-      }, 105);
-
-      stampTimeout = setTimeout(() => {
-        qcStamp.classList.add("is-stamped");
-        SoundEngine.playStampThud();
-      }, 1950);
-    }
-
-    /* =========================================
-       COUPONS RENDER & TEAR LOGIC
-    ========================================= */
-    function loadClaimedCoupons() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEYS.coupons)) || {};
-      } catch {
-        return {};
-      }
-    }
-
-    function saveClaimedCoupons(obj) {
-      localStorage.setItem(STORAGE_KEYS.coupons, JSON.stringify(obj));
-    }
-
-    function renderCoupons() {
-      const grid = document.getElementById("couponsGrid");
-      const claimed = loadClaimedCoupons();
-      grid.innerHTML = "";
-
-      COUPONS_DATA.forEach((c) => {
-        const isClaimed = Boolean(claimed[c.id]);
-        const card = document.createElement("div");
-        card.className = "coupon-card" + (isClaimed ? " is-claimed" : "");
-        card.innerHTML = `
-          <div>
-            <div class="coupon-top">
-              ${c.icon}
-              <div class="coupon-title">${c.title}</div>
-            </div>
-            <p class="coupon-desc" style="margin-top:5px;">${c.desc}</p>
-          </div>
-          <div>
-            <button type="button" class="coupon-btn" ${isClaimed ? "disabled" : ""}>
-              ${isClaimed ? "CLAIMED ✓" : "KLAIM"}
-            </button>
-            ${isClaimed ? `<span class="claim-time">Disobek • ${claimed[c.id]}</span>` : ""}
-          </div>
-        `;
-
-        if (!isClaimed) {
-          card.addEventListener("click", (e) => {
-            const rect = card.getBoundingClientRect();
-            const cx = rect.left + rect.width / 2;
-            const cy = rect.top + rect.height / 2;
-
-            card.classList.add("is-tearing");
-            SoundEngine.playXpChime();
-            spawnPixelBurst(cx, cy);
-            spawnXpLabel(cx, cy - 12, "+100 XP");
-
-            const updated = loadClaimedCoupons();
-            updated[c.id] = formatNowTime();
-            saveClaimedCoupons(updated);
-
-            setTimeout(() => {
-              renderCoupons();
-              showToast(`Kupon "${c.title}" berhasil diklaim!`);
-            }, 420);
-          });
-        }
-
-        grid.appendChild(card);
       });
+      if (dist >= 100) { awal = 70 + lane * 60; benda = []; say("Sein kanan. Parkir pelan-pelan, Fai."); }
+    } else if (p01 < 1) { p01 = Math.min(1, p01 + 0.008 * k); if ((p01 * 12 | 0) % 2) bunyi(700, 0.02); }
+    box("#d9d4e8",0,0,300,420); box("#575075",40,0,180,420);
+    for (let y = (dist * 40) % 60 - 60; y < 420; y += 60) { box("#fff",98,y,4,30); box("#fff",158,y,4,30); }
+    const geser = dist * 14;
+    for (let n = -1; n < 5; n++) {
+      const y = n * 100 + geser % 100, i = ((n - Math.floor(geser / 100)) % 5 + 5) % 5;
+      gedung(0,y,36,i); if (dist < 90) gedung(228,y,72,(i + 2) % 5);
     }
-
-    /* =========================================
-       SCRATCH CARD: COBBLESTONE MYSTERY BLOCK
-    ========================================= */
-    const scratchCanvas = document.getElementById("scratchCanvas");
-    const scratchStage = document.getElementById("scratchStage");
-    const scratchPctEl = document.getElementById("scratchPct");
-    const sCtx = scratchCanvas.getContext("2d");
-
-    let isScratching = false;
-    let isScratchRevealed = false;
-    let lastDustTime = 0;
-
-    function drawCobblestoneCover() {
-      const rect = scratchStage.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      scratchCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
-      scratchCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
-      sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const w = rect.width;
-      const h = rect.height;
-
-      // Base warm cobblestone gray
-      sCtx.fillStyle = "#9c9b92";
-      sCtx.fillRect(0, 0, w, h);
-
-      // Pixel block squares (layered moss & stone)
-      const tile = 14;
-      const tones = ["#a8a79e", "#8f8e86", "#b8b7ae", "#7d7c74", "#999d8b"];
-      for (let y = 0; y < h; y += tile) {
-        for (let x = 0; x < w; x += tile) {
-          sCtx.fillStyle = tones[(Math.floor(x / tile) * 3 + Math.floor(y / tile) * 7) % tones.length];
-          sCtx.fillRect(x, y, tile - 1, tile - 1);
-          // Subtle inner highlight
-          sCtx.fillStyle = "rgba(255,255,255,0.14)";
-          sCtx.fillRect(x + 1, y + 1, tile - 4, 2);
-        }
-      }
-
-      // Subtle cracks
-      sCtx.strokeStyle = "#5c5b55";
-      sCtx.lineWidth = 2;
-      sCtx.beginPath();
-      sCtx.moveTo(w * 0.18, h * 0.2);
-      sCtx.lineTo(w * 0.26, h * 0.45);
-      sCtx.lineTo(w * 0.21, h * 0.65);
-      sCtx.moveTo(w * 0.78, h * 0.75);
-      sCtx.lineTo(w * 0.72, h * 0.5);
-      sCtx.lineTo(w * 0.84, h * 0.3);
-      sCtx.stroke();
-
-      // Center label
-      sCtx.fillStyle = "rgba(44, 40, 37, 0.78)";
-      sCtx.fillRect(w / 2 - 96, h / 2 - 18, 192, 36);
-      sCtx.strokeStyle = "#eab308";
-      sCtx.lineWidth = 2;
-      sCtx.strokeRect(w / 2 - 96, h / 2 - 18, 192, 36);
-
-      sCtx.fillStyle = "#fcf9f2";
-      sCtx.font = "bold 11px Silkscreen, monospace";
-      sCtx.textAlign = "center";
-      sCtx.textBaseline = "middle";
-      sCtx.fillText("GOSOK / TAMBANG!", w / 2, h / 2);
+    if (dist >= 90) {
+      box("#575075",220,190,80,80); tulis("P",284,264,18,"#fff");
+      box(P.k,222,60,78,128); box("#fffaf0",225,63,75,122);
+      for (let i = 0; i < 9; i++) box(i % 2 ? "#fff" : P.q,225 + i * 8.4,96,8.4,16);
+      tulis("NENG’MART",262,86,11,P.k); box("#38c8ff",246,134,32,51); x.drawImage(S.caca,252,148,22,24);
     }
+    benda.forEach(o => { if (!o.h) car(70 + o.l * 60, o.y, P.b); else if (!o.done) tulis("♥",70 + o.l * 60,o.y,30,P.r); });
+    const e = p01 * p01 * (3 - 2 * p01), cx = dist < 100 ? 70 + lane * 60 : awal + (258 - awal) * e;
+    x.save(); x.translate(cx, 357 - 127 * e); x.rotate(e * Math.PI / 2);
+    car(0,-37,hit > 0 && (hit / 6 | 0) % 2 ? "#fff" : P.r); x.drawImage(S.mpui,-15,-3,30,28); x.restore();
+    for (let i = 0; i < 3; i++) { const a = (now / (40 + i * 15) + i * 130) % 380 - 60, b = 28 + i * 34; x.globalAlpha = 0.85; box("#fff",a,b,54,14); box("#fff",a+12,b-10,28,12); x.globalAlpha = 1; }
+    box(P.k,100,4,100,22); tulis("Hati: " + dipungut,150,20,14,"#fff");
+    if (wait > 0) { box(P.k,244,200,30,70); box(P.r,251,208,16,16); box("#555",251,240,16,16); }
+    if (p01 < 1) return d.contains(p) && requestAnimationFrame(frame);
+    removeEventListener("keydown", tombol);
+    say("Sampai! Parkirnya lurus. Mpui terharu.");
+    const b = document.createElement("button");
+    b.className = "batu"; b.textContent = "Masuk toko 🔔";
+    d.lastElementChild.replaceWith(b);
+    b.onclick = async () => {
+      b.remove(); belPintu();
+      await say("Selamat datang di Neng’mart! Selamat belanja, Fai 💖");
+      setTimeout(() => { d.remove(); selesaiJalan(); }, 1200);
+    };
+  })(lalu);
+}
 
-    function calculateClearedPercent() {
-      const w = scratchCanvas.width;
-      const h = scratchCanvas.height;
-      const data = sCtx.getImageData(0, 0, w, h).data;
-      let transparent = 0;
-      const step = 16; // sample fast
-      let total = 0;
-      for (let i = 3; i < data.length; i += 4 * step) {
-        total++;
-        if (data[i] < 128) transparent++;
-      }
-      return Math.round((transparent / Math.max(1, total)) * 100);
+const STIKER = {
+  hati: sprite([".rr.rr.","rpprrrr","rprrrrr","rrrrrrr",".rrrrr.","..rrr..","...r..."]),
+  bintang: sprite(["...y...","..yyy..","yyywyyy",".yyyyy.",".yy.yy.","yy...yy"]),
+  mahkota: sprite(["y...y...y","yy.yyy.yy","yyyyyyyyy","yryybyyry","yyyyyyyyy"]),
+  kacamata: sprite(["kkkk.....kkkk","kbwkkkkkkkbwk","kbbk.....kbbk",".kk.......kk."]),
+  pita: sprite(["qq.....qq","qqqq.qqqq","qqqqrqqqq","qqqq.qqqq","qq.....qq"]),
+  mpui: S.mpui
+};
+function photobooth(beres) {
+  const d = document.createElement("div"); d.id = "booth"; root.append(d);
+  d.innerHTML = `<div class="atap">PHOTOBOOTH</div><p>Pose 1 dari 2: senyum paling ganteng dan cantik</p><canvas width="480" height="360"></canvas><div class="a"></div>`;
+  const c = d.querySelector("canvas"), g = c.getContext("2d"), p = d.querySelector("p"), video = document.createElement("video");
+  let hasil = [], gambar = null, alur = null, sibuk = false, hidup = true;
+  const matikan = () => { hidup = false; if (alur) alur.getTracks().forEach(t => t.stop()); };
+  function lukis() {
+    if (!hidup) return;
+    const src = gambar || video, w = src.videoWidth || src.width, h = src.videoHeight || src.height;
+    g.fillStyle = "#ffb3c7"; g.fillRect(0, 0, 480, 360);
+    if (w && h) {
+      const k = Math.max(480 / w, 360 / h);
+      g.save(); if (!gambar) { g.translate(480, 0); g.scale(-1, 1); }
+      g.drawImage(src, 240 - w * k / 2, 180 - h * k / 2, w * k, h * k); g.restore();
     }
+    requestAnimationFrame(lukis);
+  }
+  const jepret = document.createElement("button");
+  jepret.textContent = "Jepret 📸"; d.querySelector(".a").append(jepret);
+  jepret.onclick = async () => {
+    if (sibuk) return;
+    if (!gambar && !video.videoWidth) { p.textContent = "Fotonya belum ada. Izinkan kamera atau pilih foto dulu."; return; }
+    sibuk = true;
+    for (const n of [3, 2, 1]) { p.textContent = n + "..."; bunyi(520 + (3 - n) * 200, 0.15); await new Promise(ok => setTimeout(ok, 800)); }
+    const salin = document.createElement("canvas"); salin.width = 480; salin.height = 360; salin.getContext("2d").drawImage(c, 0, 0);
+    hasil.push(salin); bunyi(1500, 0.2); c.animate([{ filter: "brightness(3)" }, { filter: "none" }], 350);
+    gambar = null; sibuk = false;
+    if (hasil.length < 2) p.textContent = "Pose 2 dari 2: muka paling konyol, dilarang jaim";
+    else { matikan(); editor(d, hasil, beres); }
+  };
+  function cadangan() {
+    p.textContent = "Kamera langsung nggak bisa dibuka. Ambil foto lewat tombol di bawah, lalu tekan Jepret.";
+    const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.setAttribute("capture", "user");
+    i.onchange = () => { const im = new Image(); im.onload = () => gambar = im; im.src = URL.createObjectURL(i.files[0]); };
+    d.querySelector(".a").prepend(i);
+  }
+  lukis();
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    video.muted = true; video.playsInline = true;
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } }).then(a => { alur = a; if (!hidup) return matikan(); video.srcObject = a; video.play(); }).catch(cadangan);
+  } else cadangan();
+}
 
-    function scratchAt(clientX, clientY) {
-      if (isScratchRevealed) return;
-      const rect = scratchCanvas.getBoundingClientRect();
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
-
-      sCtx.globalCompositeOperation = "destination-out";
-      // Blocky pixel-brush clearing
-      sCtx.fillRect(x - 16, y - 16, 32, 32);
-      sCtx.fillRect(x - 22, y - 10, 44, 20);
-      sCtx.globalCompositeOperation = "source-over";
-
-      const now = Date.now();
-      if (now - lastDustTime > 90) {
-        lastDustTime = now;
-        spawnPixelBurst(clientX, clientY, ["#9c9b92", "#7d7c74", "#d6d5cd", "#eab308"], 4);
-        SoundEngine.playPrinterTick();
-      }
-
-      const pct = calculateClearedPercent();
-      scratchPctEl.textContent = `${pct}% DIGOSOK`;
-
-      if (pct >= 45) {
-        revealScratchCard(clientX, clientY);
-      }
-    }
-
-    function revealScratchCard(x, y) {
-      if (isScratchRevealed) return;
-      isScratchRevealed = true;
-      scratchCanvas.classList.add("is-revealed");
-      scratchPctEl.textContent = "TERBUKA ✓";
-      localStorage.setItem(STORAGE_KEYS.scratch, "revealed");
-      SoundEngine.playXpChime();
-      const rect = scratchStage.getBoundingClientRect();
-      spawnPixelBurst(x || rect.left + rect.width / 2, y || rect.top + rect.height / 2, ["#eab308", "#34c77b", "#fcf9f2", "#1f8a5b"], 24);
-      spawnXpLabel(rect.left + rect.width / 2, rect.top + 12, "SIDE QUEST!");
-      showToast("Blok Misteri terbuka! Side quest siap dijalankan!");
-    }
-
-    function initScratchCard() {
-      const saved = localStorage.getItem(STORAGE_KEYS.scratch);
-      isScratchRevealed = saved === "revealed";
-      if (isScratchRevealed) {
-        scratchCanvas.classList.add("is-revealed");
-        scratchPctEl.textContent = "TERBUKA ✓";
-      } else {
-        scratchCanvas.classList.remove("is-revealed");
-        scratchPctEl.textContent = "0% DIGOSOK";
-        drawCobblestoneCover();
-      }
-    }
-
-    scratchCanvas.addEventListener("pointerdown", (e) => {
-      isScratching = true;
-      scratchCanvas.setPointerCapture(e.pointerId);
-      scratchAt(e.clientX, e.clientY);
+function editor(d, foto, beres) {
+  d.innerHTML = `<p>Hias stripnya. Tambah stiker atau teks, lalu geser pakai jari.</p><canvas class="strip" width="540" height="960"></canvas><div class="s"></div><div class="t"><input maxlength="24" placeholder="Tulis teks lucu"></div><div class="u"></div><div class="f"></div><div class="a"></div>`;
+  const c = d.querySelector("canvas"), x = c.getContext("2d"), dasar = document.createElement("canvas"), y = dasar.getContext("2d");
+  dasar.width = 540; dasar.height = 960;
+  let benda = [], aktif = null, geser = null;
+  const tombol = (w, t, fn) => { const b = document.createElement("button"); b.textContent = t; b.onclick = () => { bunyi(660, 0.08); fn(); gambar(); }; d.querySelector(w).append(b); return b; };
+  let bingkaiWarna = "#ff8fb3", saring = null;
+  function susun(filter) {
+    y.fillStyle = bingkaiWarna; y.fillRect(0, 0, 540, 960);
+    y.fillStyle = "rgba(255,255,255,.28)";
+    for (let i = 0; i < 540; i += 30) for (let j = 0; j < 960; j += 30) if ((i + j) % 60 === 0) y.fillRect(i, j, 30, 30);
+    for (let i = 0; i < 9; i++) { y.fillStyle = i % 2 ? "#fff" : "#ffd60a"; y.fillRect(i * 60, 0, 60, 24); y.beginPath(); y.arc(i * 60 + 30, 24, 30, 0, Math.PI); y.fill(); }
+    y.textAlign = "center"; y.lineJoin = "round"; y.font = "bold 46px Silkscreen, monospace"; y.lineWidth = 10; y.strokeStyle = "#2a1a3e"; y.fillStyle = "#ffd60a";
+    y.strokeText("NENG’MART", 270, 89); y.fillText("NENG’MART", 270, 89);
+    foto.forEach((h, n) => {
+      y.fillStyle = "#2a1a3e"; y.fillRect(38, 106 + n * 384, 476, 366); y.fillStyle = "#fff"; y.fillRect(32, 100 + n * 384, 476, 366); y.drawImage(h, 40, 108 + n * 384, 460, 345);
+      if (!filter) return;
+      const im = y.getImageData(40, 108 + n * 384, 460, 345), a = im.data;
+      for (let i = 0; i < a.length; i += 4) { const [r, gg, b] = filter(a[i], a[i + 1], a[i + 2]); a[i] = r; a[i + 1] = gg; a[i + 2] = b; }
+      y.putImageData(im, 40, 108 + n * 384);
     });
-    scratchCanvas.addEventListener("pointermove", (e) => {
-      if (!isScratching) return;
-      scratchAt(e.clientX, e.clientY);
+    [[14, 96], [430, 480]].forEach(([a, b]) => { y.fillStyle = "rgba(56,200,255,.85)"; y.save(); y.translate(a + 48, b + 12); y.rotate(a < 100 ? -0.6 : 0.5); y.fillRect(-52, -13, 104, 26); y.restore(); });
+    y.fillStyle = "#2a1a3e"; y.fillRect(70, 874, 400, 74); y.fillStyle = "#fff"; y.font = "bold 34px Silkscreen, monospace"; y.fillText("BUKTI KETEMU", 270, 912);
+    y.fillStyle = "#ffd60a"; y.font = "bold 17px Silkscreen, monospace"; y.fillText("PHOTOBOOTH • " + new Date().toLocaleDateString("id-ID"), 270, 938);
+    y.imageSmoothingEnabled = false;
+    y.drawImage(STIKER.mpui, 2, 872, 72, 67); y.drawImage(STIKER.bintang, 468, 890, 60, 52); y.drawImage(STIKER.hati, 482, 58, 44, 44); y.drawImage(STIKER.pita, 14, 56, 64, 40);
+    y.imageSmoothingEnabled = true;
+  }
+  function gambar(polos) {
+    x.drawImage(dasar, 0, 0);
+    benda.forEach(o => {
+      x.imageSmoothingEnabled = false;
+      x.save(); x.translate(o.x, o.y); x.rotate(o.r || 0);
+      if (o.teks) {
+        x.font = `bold ${o.u * 0.4}px Silkscreen, monospace`; x.textAlign = "center"; x.textBaseline = "middle";
+        o.w = x.measureText(o.teks).width; o.h = o.u * 0.5;
+        x.lineJoin = "round"; x.lineWidth = o.u * 0.1; x.strokeStyle = "#2a1a3e"; x.strokeText(o.teks, 0, 0); x.fillStyle = o.warna; x.fillText(o.teks, 0, 0);
+      } else { const t = STIKER[o.n]; o.w = o.u; o.h = o.u * t.height / t.width; x.drawImage(t, -o.w / 2, -o.h / 2, o.w, o.h); }
+      if (o === aktif && polos !== true) { x.setLineDash([10, 8]); x.lineWidth = 4; x.strokeStyle = "#fff"; x.strokeRect(-o.w / 2 - 6, -o.h / 2 - 6, o.w + 12, o.h + 12); x.setLineDash([]); }
+      x.restore();
     });
-    scratchCanvas.addEventListener("pointerup", () => { isScratching = false; });
-    scratchCanvas.addEventListener("pointercancel", () => { isScratching = false; });
+  }
+  const tambah = o => { aktif = { x: 270, y: 290 + (benda.length % 5) * 80, u: 110, ...o }; benda.push(aktif); };
+  Object.keys(STIKER).forEach(n => tombol(".s", "", () => tambah({ n })).append(Object.assign(new Image(), { src: STIKER[n].toDataURL(), height: 26, alt: n })));
+  const input = d.querySelector("input");
+  [["Teks kuning", "#ffd60a"], ["Teks pink", "#ff8fb3"], ["Teks putih", "#ffffff"]].forEach(([n, warna]) => tombol(".t", n, () => { tambah({ teks: input.value.trim() || "BUKTI KETEMU", warna, u: 120 }); input.blur(); }));
+  tombol(".u", "Besarkan", () => { if (aktif) aktif.u *= 1.2; });
+  tombol(".u", "Kecilkan", () => { if (aktif) aktif.u /= 1.2; });
+  tombol(".u", "↺ Miring", () => { if (aktif) aktif.r = (aktif.r || 0) - Math.PI / 12; });
+  tombol(".u", "Miring ↻", () => { if (aktif) aktif.r = (aktif.r || 0) + Math.PI / 12; });
+  tombol(".u", "Hapus", () => { benda = benda.filter(o => o !== aktif); aktif = null; });
+  [["Asli", null], ["Permen", (r, g, b) => [r * 1.12 + 18, g, b * 1.1 + 16]], ["Senja", (r, g, b) => [r * 1.2 + 10, g, b * 0.75]], ["Hitam putih", (r, g, b) => { const v = r * 0.3 + g * 0.6 + b * 0.1 + 8; return [v, v, v]; }]].forEach(([n, fn]) => tombol(".f", n, () => { saring = fn; susun(fn); }));
+  [["Pink", "#ff8fb3"], ["Langit", "#38c8ff"], ["Ungu", "#9b5cff"], ["Malam", "#2a1a5e"]].forEach(([n, w]) => tombol(".f", "Bingkai " + n, () => { bingkaiWarna = w; susun(saring); }));
+  const titik = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * 540 / r.width, (e.clientY - r.top) * 960 / r.height]; };
+  c.onpointerdown = e => {
+    const [px, py] = titik(e);
+    aktif = [...benda].reverse().find(o => { const a = -(o.r || 0), dx = px - o.x, dy = py - o.y; return Math.abs(dx * Math.cos(a) - dy * Math.sin(a)) < o.w / 2 + 20 && Math.abs(dx * Math.sin(a) + dy * Math.cos(a)) < o.h / 2 + 20; }) || null;
+    if (aktif) { geser = [px - aktif.x, py - aktif.y]; c.setPointerCapture(e.pointerId); }
+    gambar();
+  };
+  c.onpointermove = e => { if (!geser || !aktif) return; const [px, py] = titik(e); aktif.x = px - geser[0]; aktif.y = py - geser[1]; gambar(); };
+  c.onpointerup = c.onpointercancel = () => geser = null;
+  tombol(".a", "Ulang foto", () => { d.remove(); photobooth(beres); });
+  tombol(".a", "Simpan strip", () => { gambar(true); const a = document.createElement("a"); a.href = c.toDataURL(); a.download = "strip-neng-mart.png"; a.click(); });
+  tombol(".a", "Selesai ✓", () => { gambar(true); strip = document.createElement("canvas"); strip.width = 540; strip.height = 960; strip.getContext("2d").drawImage(c, 0, 0); d.remove(); beres(); });
+  susun(null); gambar();
+  document.fonts.load("bold 40px Silkscreen").then(() => { susun(null); gambar(); });
+}
 
-    /* =========================================
-       MINI JUKEBOX VOICE NOTE (18s soft synth loop)
-    ========================================= */
-    const jukeboxBox = document.getElementById("jukeboxBox");
-    const playVoiceBtn = document.getElementById("playVoiceBtn");
-    const playIcon = document.getElementById("playIcon");
-    const voiceProgress = document.getElementById("voiceProgress");
-    const voiceTimer = document.getElementById("voiceTimer");
-    const voiceStatus = document.getElementById("voiceStatus");
-
-    const VOICE_DURATION = 18;
-    let voicePlaying = false;
-    let voiceElapsed = 0;
-    let voiceInterval = null;
-    let melodyIdx = 0;
-    const MELODY_NOTES = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 783.99, 1046.5, 880, 783.99, 659.25, 523.25];
-
-    function fmtSec(s) {
-      const m = Math.floor(s / 60);
-      const sec = Math.floor(s % 60);
-      return `${m}:${sec < 10 ? "0" : ""}${sec}`;
+async function kartuStory(baris) {
+  await document.fonts.load("bold 40px Silkscreen");
+  const baca = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
+  const r = baca("tokotemu_qc_review_v1", null), kupon = Object.keys(baca("tokotemu_qc_coupons_v1", {})).length;
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
+  const x = c.getContext("2d"), box = (w, a, b, pw, ph) => { x.fillStyle = w; x.fillRect(a, b, pw, ph); };
+  const text = (t, a, b, u, w = P.k, max = 900) => { x.fillStyle = w; x.textAlign = "center"; x.font = `bold ${u}px Silkscreen, monospace`; x.fillText(t, a, b, max); };
+  const tile = (w, a, b, pw, ph) => { box(P.k,a+10,b+10,pw,ph); box(P.k,a,b,pw,ph); box(w,a+6,b+6,pw-12,ph-12); };
+  box("#38c8ff",0,0,1080,1920);
+  [[30,300],[900,230],[870,1090],[20,1420]].forEach(([a,b]) => { box("#fff",a,b,160,44); box("#fff",a+36,b-32,86,34); });
+  for (let i = 0; i < 1080; i += 60) { box("#3ddc4f",i,1840,60,30); box("#b8692e",i,1870,60,50); }
+  x.font = "bold 120px Silkscreen, monospace"; x.textAlign = "center"; x.lineJoin = "round"; x.lineWidth = 22; x.strokeStyle = P.k; x.strokeText("NENG’MART",540,160,980);
+  text("NENG’MART",540,160,120,"#ffd60a",980);
+  tile("#ff5fa8",190,200,700,62); text("WRAPPED FAI & CACA",540,244,36,"#fff");
+  x.save(); x.translate(300,700); x.rotate(-0.03);
+  box(P.k,-232,-408,484,836); box("#fff",-244,-420,484,836);
+  if (strip) x.drawImage(strip,-227,-403,450,800);
+  x.restore(); x.imageSmoothingEnabled = false;
+  [["#ffd60a",troli.length,"barang dibawa"],["#ff8fb3",dipungut,"hati di jalan"],["#3ddc4f",kupon+"/4","kupon diklaim"],["#fffaf0",rahasia ? "KETEMU" : "NGUMPET","hati emas"]].forEach(([w,v,l],i) => { const b = 300 + i * 205; tile(w,600,b,400,180); text(String(v),800,b+95,68,P.k,360); text(l,800,b+145,28,P.k,360); });
+  text("PENGHARGAAN HARI INI",540,1195,40,P.k);
+  [["#9b5cff","fai","Cowok Terganteng"],["#ff5fa8","caca","Kasir Tercantik"],["#ff9f1c","mpui","Manajer Ngemil"]].forEach(([w,n,l],i) => { const a = 80 + i * 315; tile(w,a,1220,290,240); x.drawImage(S[n],a+80,1240,130,140); text(l,a+145,1430,27,"#fff",260); });
+  tile("#fffaf0",80,1490,920,330);
+  x.fillStyle = "#e89a2c"; x.beginPath(); x.arc(200,1630,80,Math.PI,0); x.fill(); box("#a85d14",120,1630,160,22);
+  [150,190,235].forEach((a,i) => box(i % 2 ? "#3ddc4f" : "#ffd60a",a,1590,18,18));
+  text("Dibayar pakai " + bayarPakai,630,1555,34,P.k,680);
+  text("Kuis tentang Caca: " + skor + "/3",630,1615,34,P.r,680);
+  text(r ? "★".repeat(r.rating) + "☆".repeat(5 - r.rating) : "LOLOS UJI KANGEN",630,1680,44,P.r,680);
+  text("“" + (r ? r.message : "Ketemu lagi, jangan cuma wacana").replace(/\s+/g, " ").slice(0, 70) + "”",630,1745,28,P.k,680);
+  if (skorAdu) text("Adu: Fai " + skorAdu.fai + ", Caca " + skorAdu.caca,630,1795,28,"#9b5cff",680);
+  c.toBlob(async blob => {
+    const file = new File([blob], "wrapped-neng-mart.png", { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { return await navigator.share({ files: [file] }); }
+      catch (e) { if (e.name === "AbortError") return; }
     }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+  });
+}
+// [nama, emoji, x, z, pesan saat diambil]
+const BARANG = [
+  ["Cokelat Kangen", "🍫", -5, -4, "Manisnya buat nebus chat yang telat dibales."],
+  ["Kopi Anti Ngantuk", "☕", -5, 1, "Buat VC sampai malam."],
+  ["Mie Tanggal Tua", "🍜", 0, -4, "Romantis itu makan mie berdua."],
+  ["Es Krim Baikan", "🍦", 0, 1, "Berlaku kalau ada yang ngambek."],
+  ["Susu Semangat", "🥛", 5, -4, "Biar kuat kuliah lagi."],
+  ["Bunga Kotak", "🌷", 5, 1, "Nggak bakal layu, kan pixel."],
+  ["Martabak Telur", "🍳", -5, -10, "Traktiran dari Caca. Telurnya dobel."],
+  ["Tiket Nge-date", "🎟️", 4, -10, "Tanggalnya kamu yang pilih."]
+];
+const troli = [];
+let rahasia = false, bayarPakai = "";
 
-    function stopVoicePlayer() {
-      voicePlaying = false;
-      clearInterval(voiceInterval);
-      jukeboxBox.classList.remove("is-playing");
-      voiceStatus.textContent = voiceElapsed >= VOICE_DURATION ? "SELESAI" : "DIJEDA";
-      playIcon.innerHTML = `<polygon points="2,1 11,6 2,11" fill="#fcf9f2"/>`;
-    }
+const css = document.createElement("style");
+css.textContent = `
+#toko{position:fixed;inset:0;z-index:500;background:#9fd8ef;font-family:Silkscreen,monospace;color:#2c2825;touch-action:none;user-select:none;-webkit-user-select:none}
+#toko canvas{display:block}
+.t-box{position:absolute;background:#fcf9f2;border:3px solid #2c2825;box-shadow:4px 4px 0 #5e3f21;padding:8px 10px;font-size:11px;line-height:1.5}
+#t-info{top:10px;left:10px;right:10px;max-width:420px}
+#t-msg{left:10px;right:10px;bottom:190px;max-width:420px;margin:auto;text-align:center}
+#toko button{font-family:inherit;background:#fcf9f2;border:3px solid #2c2825;box-shadow:3px 3px 0 #2c2825;color:#2c2825;cursor:pointer;touch-action:none}
+#t-pad{position:absolute;left:12px;bottom:calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,54px);grid-auto-rows:54px;gap:6px}
+#t-pad button{font-size:20px}
+#t-act{position:absolute;right:14px;bottom:calc(40px + env(safe-area-inset-bottom));width:110px;height:80px;font-size:13px}
+#toko #t-act{background:#34c77b}
+#toko #t-act:disabled{background:#d6d5cd;cursor:default}
+#t-start{inset:0;margin:auto;width:min(330px,88vw);height:max-content;text-align:center;padding:18px}
+#t-tanya{left:0;right:0;top:25%;margin:auto;width:min(330px,88vw);height:230px;text-align:center;padding:16px;font-size:13px}
+#toko #t-tanya button{padding:10px 12px;margin:6px;transition:transform .15s}
+#t-start{display:none}
+#t-intro{position:absolute;inset:0;z-index:20;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;background:linear-gradient(#35c6ff 0 68%,#43e04f 68% 76%,#b5652b 76%)}
+#t-intro canvas{position:absolute;inset:0}
+.judul{font-size:clamp(52px,17vw,100px);font-weight:700;line-height:1;color:#ffef3d;text-shadow:0 4px 0 #ff3d94,0 8px 0 #d4006a,0 12px 0 #2c2825}
+.splash{color:#fff;font-size:18px;text-shadow:2px 2px #d4006a;transform:rotate(-8deg);animation:denyut .6s infinite alternate}
+@keyframes denyut{to{scale:1.15}}
+.teman{font-size:56px}
+#toko .batu{font-size:20px;padding:12px 26px;background:#ff5fa8;color:#fff;text-shadow:2px 2px #2c2825}
+.kartu{position:relative;width:min(350px,90vw);background:#fff;border:4px solid #2c2825;box-shadow:6px 6px 0 #d4006a;padding:14px;font-size:13px;line-height:1.6}
+.kartu p{white-space:pre-line;text-align:left;min-height:3em}
+.atap{background:#ff3d94;color:#fff;font-size:28px;padding:10px}
+.setir{position:absolute;bottom:14px;left:14px;right:14px;display:flex;justify-content:space-between}
+#toko #t-tanya{border-radius:48px;border-width:4px;height:250px;box-shadow:0 8px 0 #ff5fa8}
+#t-tanya::after{content:"";position:absolute;bottom:-26px;left:60%;border:12px solid transparent;border-top-color:#2c2825}
+#toko #t-go{padding:12px 18px;background:#34c77b;margin-top:8px}`;
+css.textContent += `
+#toko #t-tanya{height:auto;max-height:76%;overflow:auto;top:12%;border-radius:32px}
+#toko #t-tanya p{min-height:3.2em}
+.awan,.blok,.bukit{position:absolute;z-index:-1;font-style:normal}
+.awan{width:110px;height:34px;border-radius:30px;background:#fff;box-shadow:24px -16px 0 -2px #fff;animation:lewat linear infinite}
+@keyframes lewat{from{left:-150px}to{left:110%}}
+.blok{width:38px;height:38px;line-height:32px;background:#ffb000;border:3px solid #2a1a3e;color:#fff;animation:naik .8s infinite alternate}
+@keyframes naik{to{translate:0 -12px}}
+.bukit{bottom:24%;width:220px;height:110px;border-radius:120px 120px 0 0;background:#1fbf5a}`;
+css.textContent += `
+#booth{position:absolute;inset:0;z-index:50;overflow:auto;touch-action:pan-y;background:#ffd1e8;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;text-align:center;font-size:12px}
+#booth>*{flex-shrink:0}
+#booth p{margin:0}
+#booth canvas{width:min(100%,420px);height:auto;border:4px solid #2a1a3e}
+#booth div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#toko #booth button{padding:8px;font-size:11px}`;
+css.textContent += `
+#chat,#adu{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;background:#ffd1e8;text-align:center;font-size:13px;line-height:1.5}
+#chat .atap,#adu .atap{font-size:18px}
+#chat .log{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;padding:12px;text-align:left}
+#chat .baris{display:flex;gap:10px;align-items:flex-end;margin-bottom:14px}
+#chat .baris img{image-rendering:pixelated}
+#chat .fai{flex-direction:row-reverse}
+.awanku{position:relative;max-width:76%;background:#fff;border:3px solid #2a1a3e;border-radius:22px;padding:8px 14px}
+.awanku p{margin:2px 0 0}
+.fai .awanku{background:#d9f4ff}.mpui .awanku{background:#fff3a8}
+#chat .pilih{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:74px;padding:10px 10px calc(14px + env(safe-area-inset-bottom))}
+#toko #chat button,#toko #adu button{padding:11px 14px;font-size:12px}
+#adu{align-items:center;gap:8px;overflow:auto}
+#adu .atap{align-self:stretch}
+#adu p{margin:0 12px}
+#adu canvas{width:min(92vw,300px,45vh);height:auto;flex-shrink:0;border:4px solid #2a1a3e;touch-action:none}`;
+css.textContent += `
+#izin,#obrol{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;text-align:center}
+#izin{background:rgba(42,26,62,.8)}
+#obrol{background:rgba(255,179,217,.94);overflow:auto;touch-action:pan-y}
+.gelembung{position:relative;width:min(360px,100%);min-height:110px;background:#fff;border:4px solid #2a1a3e;border-radius:24px;padding:12px;font-size:14px;line-height:1.6}
+.gelembung::after{content:"";position:absolute;bottom:-12px;left:18%;width:18px;height:18px;background:#fff;border:solid #2a1a3e;border-width:0 4px 4px 0;transform:rotate(45deg)}
+.gelembung.caca::after{left:76%}.gelembung.mpui::after{left:48%}
+.muka{display:flex;align-items:flex-end;justify-content:space-between;width:min(360px,100%)}
+.muka>div{opacity:.6}.muka>.bicara{opacity:1;transform:translateY(-8px)}
+.pilih{display:flex;flex-direction:column;gap:8px;width:min(300px,100%);min-height:96px}
+#toko #obrol button{padding:12px;font-size:13px;touch-action:manipulation}
+.wajan{position:relative;width:min(320px,100%);height:44px;border:4px solid #2a1a3e;background:linear-gradient(90deg,#ffe9a8 38%,#3ddc4f 38% 62%,#8a4b1f 62%)}
+.wajan i{position:absolute;top:-8px;width:8px;height:52px;margin-left:-4px;background:#ff1f6b;border:2px solid #2a1a3e}
+#booth .strip{width:min(100%,300px);touch-action:none;flex-shrink:0}
+#booth input{font:inherit;width:100%;padding:8px;border:3px solid #2a1a3e;user-select:text;-webkit-user-select:text}
+#toko #booth button{touch-action:manipulation}`;
+document.head.append(css);
 
-    playVoiceBtn.addEventListener("click", () => {
-      if (voicePlaying) {
-        stopVoicePlayer();
-        return;
-      }
-      if (voiceElapsed >= VOICE_DURATION) voiceElapsed = 0;
-      voicePlaying = true;
-      jukeboxBox.classList.add("is-playing");
-      voiceStatus.textContent = "MEMUTAR...";
-      playIcon.innerHTML = `<rect x="2" y="1" width="3" height="10" fill="#fcf9f2"/><rect x="7" y="1" width="3" height="10" fill="#fcf9f2"/>`;
+const root = document.createElement("div");
+root.id = "toko";
+root.innerHTML = `
+<div class="t-box" id="t-info"></div>
+<div class="t-box" id="t-msg">Dekati barang, lalu tekan Ambil.</div>
+<div id="t-pad">
+  <span></span><button data-k="maju" aria-label="Maju">▲</button><span></span>
+  <button data-k="kiri" aria-label="Belok kiri">◀</button><button data-k="mundur" aria-label="Mundur">▼</button><button data-k="kanan" aria-label="Belok kanan">▶</button>
+</div>
+<button id="t-act" disabled>Ambil</button>
+<div class="t-box" id="t-start">
+  <h2>NENG’MART 🛒</h2>
+  <p>Selamat datang, pelanggan paling ditunggu! Pilih minimal ${MIN} barang, lalu bayar di kasir. Katanya ada hati emas tersembunyi…</p>
+  <button id="t-go">Mulai belanja</button>
+</div>`;
+document.body.append(root);
+document.body.style.overflow = "hidden";
+const $ = id => document.getElementById(id);
+const info = () => $("t-info").textContent =
+  `🛍️ ${troli.length} barang ${troli.map(b => b[1]).join("")}${rahasia ? "💛" : ""} | ${troli.length < MIN ? "ambil " + (MIN - troli.length) + " lagi" : (strip ? "ke KASIR yuk!" : "foto dulu di PHOTOBOOTH 📸")}`;
+const say = t => ketik($("t-msg"), t);
+info();
 
-      // Play gentle note even if SFX toggle was off (direct user click on Play)
-      SoundEngine.ensureContext();
+function selesai() {
+  const list = document.querySelector(".items-list");
+  const last = list.lastElementChild;
+  const baris = troli.map(b => "1x " + b[0] + " " + b[1]);
+  if (rahasia) baris.push("1x Hati Emas (cuma buat kamu) 💛");
+  baris.push("Dibayar pakai " + bayarPakai);
+  baris.forEach(t => {
+    const row = document.createElement("div");
+    row.className = "item-row";
+    row.innerHTML = `<span class="item-name">${t}</span><span class="item-dots"></span><span class="item-status">LUNAS</span>`;
+    list.insertBefore(row, last);
+  });
+  // rapikan catatan teknis supaya tidak terlihat oleh penerima
+  document.querySelectorAll(".micro-note").forEach(e => e.remove());
+  const prev = document.querySelector(".preview-controls");
+  if (prev) prev.innerHTML = `<button class="ctrl-btn" onclick="location.reload()">Belanja lagi</button>`;
+  root.remove();
+  document.body.style.overflow = "";
+  scrollTo(0, 0);
+  const gaya = document.createElement("style");
+  gaya.textContent = `:root{--bg-meadow:#ffd1e8;--paper-cream:#fffef8;--paper-alt:#fff0f7;--emerald:#00a85a;--emerald-bright:#19f08a;--redstone:#ff1f6b;--wood-main:#ff5fa8;--wood-light:#ffa3cc;--wood-dark:#c2005f;--stone-main:#6fd6ff;--stone-light:#b8ecff;--stone-dark:#229fd6;--gold:#ffd500;--shadow-pixel:#ff8cc4}`;
+  document.head.append(gaya);
+  document.querySelector(".store-title").textContent = "NENG’MART 🧸";
+  const simpan = document.createElement("button");
+  simpan.className = "ctrl-btn";
+  simpan.textContent = "📸 Wrapped buat story";
+  simpan.style.cssText = "margin-bottom:14px;background:#ff3d94;color:#fff;font-size:12px";
+  simpan.onclick = () => kartuStory(baris);
+  document.querySelector(".page-wrap").prepend(simpan);
+  const sfx = document.getElementById("sfxToggle");
+  if (sfx && sfx.getAttribute("aria-pressed") !== "true") sfx.click();
+  gantiNama();
+  runPrintAnimation();
+  hujan();
+}
 
-      voiceInterval = setInterval(() => {
-        voiceElapsed += 0.25;
-        const pct = Math.min(100, (voiceElapsed / VOICE_DURATION) * 100);
-        voiceProgress.style.width = pct + "%";
-        voiceTimer.textContent = `${fmtSec(voiceElapsed)} / 0:18`;
+// hujan hati dan kucing waktu struk keluar
+function hujan() {
+  for (let i = 0; i < 45; i++) {
+    const e = document.createElement("span");
+    e.textContent = ["💖", "💗", "🌸", "🧸", "✨"][i % 5];
+    e.style.cssText = `position:fixed;top:-40px;left:${Math.random() * 95}vw;font-size:${16 + Math.random() * 18}px;pointer-events:none;z-index:600`;
+    document.body.append(e);
+    e.animate([{ transform: "none" }, { transform: `translateY(${innerHeight + 80}px) rotate(${Math.random() * 360}deg)` }],
+      { duration: 2500 + Math.random() * 2500, delay: Math.random() * 1500, fill: "backwards" }).onfinish = () => e.remove();
+  }
+}
 
-        if (Math.round(voiceElapsed * 4) % 2 === 0 && SoundEngine.ctx && SoundEngine.enabled) {
-          const note = MELODY_NOTES[melodyIdx % MELODY_NOTES.length];
-          SoundEngine.playPop(note, 0.18, "sine");
-          melodyIdx++;
-        }
+if (!window.THREE) {
+  const s = document.createElement("script");
+  s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+  s.onload = mulai;
+  s.onerror = () => { root.remove(); document.body.style.overflow = ""; };
+  document.head.append(s);
+} else mulai();
 
-        if (voiceElapsed >= VOICE_DURATION) {
-          stopVoicePlayer();
-        }
-      }, 250);
+function mulai() {
+  const T = THREE;
+  const scene = new T.Scene();
+  scene.background = new T.Color("#35c6ff");
+  const cam = new T.PerspectiveCamera(60, 1, 0.1, 100);
+  const ren = new T.WebGLRenderer();
+  ren.setPixelRatio(0.6);
+  ren.domElement.style.imageRendering = "pixelated";
+  ren.shadowMap.enabled = true;
+  ren.shadowMap.type = T.BasicShadowMap;
+  root.prepend(ren.domElement);
+  const ukuran = () => {
+    ren.setSize(innerWidth, innerHeight);
+    cam.aspect = innerWidth / innerHeight;
+    cam.fov = cam.aspect < 1 ? 75 : 55;
+    cam.updateProjectionMatrix();
+  };
+  addEventListener("resize", ukuran);
+  ukuran();
+  scene.add(new T.HemisphereLight(0xffffff, 0x8b6239, 0.95));
+  const sun = new T.DirectionalLight(0xffffff, 0.35);
+  sun.position.set(5, 10, 7);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(512, 512);
+  Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16 });
+  scene.add(sun);
+
+  const solid = [];
+  const mat = c => new T.MeshLambertMaterial({ color: c });
+  function box(w, h, d, c, x, y, z, parent = scene) {
+    const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(c));
+    m.position.set(x, y, z);
+    m.castShadow = h > 0.25; m.receiveShadow = true;
+    if (Math.max(w, h, d) > 0.3) m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry), new T.LineBasicMaterial({ color: "#2a1a3e" })));
+    parent.add(m);
+    return m;
+  }
+  function teks(isi, w, h, x, y, z, bg = "") {
+    const c = document.createElement("canvas");
+    const gambarKecil = !/[A-Za-z]/.test(isi);
+    c.width = gambarKecil ? 24 : w * 128; c.height = gambarKecil ? 24 : h * 128;
+    const g = c.getContext("2d");
+    if (bg) { g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); }
+    if (bg) { g.lineWidth = 14; g.strokeStyle = "#2a1a3e"; g.strokeRect(0, 0, c.width, c.height); g.strokeStyle = "#ffd60a"; g.lineWidth = 6; g.strokeRect(10, 10, c.width - 20, c.height - 20); }
+    g.fillStyle = "#fff";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.font = `bold ${c.height * 0.65}px Silkscreen, monospace`;
+    g.fillText(isi, c.width / 2, c.height / 2, c.width * 0.95);
+    const s = new T.Sprite(new T.SpriteMaterial({ map: Object.assign(new T.CanvasTexture(c), { magFilter: T.NearestFilter, minFilter: T.NearestFilter }), alphaTest: 0.4 }));
+    s.scale.set(w, h, 1);
+    s.position.set(x, y, z);
+    scene.add(s);
+    return s;
+  }
+  const halang = (x, z, w, d) => solid.push([x, z, w / 2 + 0.45, d / 2 + 0.45]);
+
+  // lantai kotak-kotak
+  for (let x = -10; x < 10; x += 2)
+    for (let z = -12; z < 12; z += 2)
+      box(2, 0.2, 2, (x + z) / 2 % 2 ? "#fff7b0" : "#ffb3d9", x + 1, -0.1, z + 1);
+  // dinding: hanya terlihat dari dalam
+  [[0, -12, 20, 0], [0, 12, 20, Math.PI], [-10, 0, 24, Math.PI / 2], [10, 0, 24, -Math.PI / 2]].forEach(([x, z, w, r]) => {
+    const p = new T.Mesh(new T.PlaneGeometry(w, 4), new T.MeshLambertMaterial({ map: (() => {
+      const c = document.createElement("canvas"); c.width = c.height = 16;
+      const g = c.getContext("2d");
+      g.fillStyle = "#b58cff"; g.fillRect(0, 0, 16, 16); g.fillStyle = "#c6a4ff"; g.fillRect(0, 0, 8, 16);
+      g.fillStyle = "#ff8fb3"; [[2, 5, 1, 2], [3, 6, 2, 2], [5, 5, 1, 2], [4, 8, 1, 1]].forEach(r => g.fillRect(...r));
+      g.fillStyle = "#7a4bd1"; g.fillRect(0, 13, 16, 3);
+      const t = new T.CanvasTexture(c); t.magFilter = T.NearestFilter; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(w / 2, 2); return t;
+    })() }));
+    p.position.set(x, 2, z);
+    p.rotation.y = r;
+    scene.add(p);
+  });
+  teks("NENG’MART", 6, 1, 0, 4, -11.8, "#00c46a");
+
+  // rak
+  const warna = ["#ff2e63", "#ffe600", "#00c46a", "#2f7bff"];
+  [["CAMILAN", -5], ["DAPUR", 0], ["SEGAR", 5]].forEach(([nama, x]) => {
+    box(1.4, 1.3, 7.5, "#ff9f1c", x, 0.65, -1.5);
+    halang(x, -1.5, 1.4, 7.5);
+    for (let i = 0; i < 14; i++)
+      [-0.75, 0.75].forEach((s, j) => box(0.2, 0.4, 0.35, warna[(i + j) % 4], x + s, 0.9, -4.9 + i * 0.52));
+    teks(nama, 2.2, 0.55, x, 3, 2.3, "#d4006a");
+  });
+
+  const items = BARANG.map(b => {
+    const [, emoji, x, z] = b;
+    if (z === -10) { box(1.8, 1.2, 1, "#ff9f1c", x, 0.6, z); halang(x, z, 1.8, 1); }
+    const alas = new T.Mesh(new T.CircleGeometry(0.45, 8), new T.MeshBasicMaterial({ color: "#2a1a3e", transparent: true, opacity: 0.3 }));
+    alas.rotation.x = -Math.PI / 2; alas.position.set(x, z === -10 ? 1.22 : 0.02, z); scene.add(alas);
+    return { b, x, z, obj: teks(emoji, 1, 1, x, 2, z) };
+  });
+  const hati = { x: -8.8, z: -10.8, obj: teks("💛", 0.8, 0.8, -8.8, 0.8, -10.8) };
+  box(1, 2, 0.6, "#d4006a", -8.8, 1, -9.6); halang(-8.8, -9.6, 1, 0.6);
+
+  function orang(baju, celana, rambut, x, z, hijab) {
+    const g = new T.Group();
+    const kaki = [-0.18, 0.18].map(px => {
+      const p = new T.Group();
+      p.position.set(px, 0.7, 0);
+      box(0.32, 0.7, 0.35, celana, 0, -0.35, 0, p);
+      g.add(p);
+      return p;
     });
+    box(0.75, 0.8, 0.42, baju, 0, 1.1, 0, g);
+    [-0.5, 0.5].forEach(px => box(0.23, 0.75, 0.3, "#e8b48c", px, 1.1, 0, g));
+    box(0.7, 0.65, 0.65, "#f0c29c", 0, 1.83, 0, g);
+    box(0.76, 0.22, 0.72, rambut, 0, 2.22, 0, g);
+    box(0.76, 0.6, 0.15, rambut, 0, 1.9, -0.36, g);
+    [-0.16, 0.16].forEach(px => box(0.1, 0.1, 0.05, "#2c2825", px, 1.87, 0.34, g));
+    box(0.22, 0.06, 0.05, "#ff2e63", 0, 1.66, 0.34, g);
+    [-0.24, 0.24].forEach(px => box(0.14, 0.09, 0.04, "#ff8fb3", px, 1.73, 0.34, g));
+    if (hijab) {
+      box(0.86, 0.3, 0.82, "#9b5cff", 0, 2.24, -0.02, g);
+      [-0.4, 0.4].forEach(px => box(0.14, 0.75, 0.74, "#9b5cff", px, 1.79, 0, g));
+      box(0.86, 0.85, 0.16, "#9b5cff", 0, 1.78, -0.38, g);
+      box(0.9, 0.3, 0.72, "#9b5cff", 0, 1.39, 0.02, g);
+      box(0.14, 0.14, 0.05, "#ffd60a", 0.26, 2.2, 0.41, g);
+    } else {
+      box(0.72, 0.1, 0.14, rambut, 0, 2.17, 0.33, g);
+      box(0.3, 0.1, 0.3, rambut, 0.1, 2.3, 0.1, g);
+    }
+    g.position.set(x, 0, z);
+    g.scale.setScalar(1.12);
+    scene.add(g);
+    return { g, kaki };
+  }
+  const aku = orang("#2f7bff", "#3b3b55", "#2c2825", 0, 8);
+  orang("#ff5fa8", "#d4006a", "#4a2c17", 6.5, 5.7, true);
+  aku.g.add(teks("Fai ♥", 1.6, 0.4, 0, 2.85, 0, "#2f7bff"));
 
-    /* =========================================
-       5-STAR REVIEW & P.S. BALASAN
-    ========================================= */
-    const starsRow = document.getElementById("starsRow");
-    const starLabel = document.getElementById("starLabel");
-    const psTextarea = document.getElementById("psTextarea");
-    const submitPsBtn = document.getElementById("submitPsBtn");
-    const savedSlip = document.getElementById("savedSlip");
-    const savedSlipRating = document.getElementById("savedSlipRating");
-    const savedSlipTime = document.getElementById("savedSlipTime");
-    const savedSlipMsg = document.getElementById("savedSlipMsg");
+  function bingkai(x, z, r, judul, siapa, warna) {
+    const c = document.createElement("canvas"); c.width = 320; c.height = 256;
+    const g = c.getContext("2d");
+    g.fillStyle = "#ffd60a"; g.fillRect(0, 0, 320, 256);
+    g.fillStyle = warna; g.fillRect(14, 14, 292, 228);
+    g.imageSmoothingEnabled = false;
+    siapa.forEach((n, i) => g.drawImage(S[n], 160 - siapa.length * 55 + i * 110, 40, 100, 118));
+    g.fillStyle = "#fff"; g.fillRect(24, 180, 272, 50);
+    g.fillStyle = "#2a1a3e"; g.textAlign = "center"; g.font = "bold 26px Silkscreen, monospace"; g.fillText(judul, 160, 214, 260);
+    const m = new T.Mesh(new T.PlaneGeometry(2.8, 2.24), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c) }));
+    m.position.set(x, 2, z); m.rotation.y = r; scene.add(m);
+  }
+  bingkai(-6, -11.9, 0, "Kita, 0 KM", ["fai", "caca"], "#ff8fb3");
+  bingkai(6, -11.9, 0, "Mpui si Manajer", ["mpui"], "#38c8ff");
+  bingkai(-9.9, -5, Math.PI / 2, "Janji Martabak", ["caca", "mpui"], "#3ddc4f");
+  bingkai(-9.9, 3, Math.PI / 2, "Fai Ganteng", ["fai"], "#9b5cff");
+  bingkai(9.9, -5, -Math.PI / 2, "Caca Cantik", ["caca"], "#38c8ff");
+  bingkai(9.9, 1, -Math.PI / 2, "Tim Liburan", ["fai", "mpui", "caca"], "#ff9f1c");
+  for (let i = -9; i <= 9; i++) box(0.5, 0.5, 0.08, ["#ff2e63", "#ffe600", "#00c46a"][(i + 9) % 3], i, 3.5, -11.9).rotation.z = Math.PI / 4;
+  box(3.2, 1.1, 1.1, "#00c46a", 6.5, 0.55, 7); halang(6.5, 7, 3.2, 1.1);
+  teks("KASIR CACA ♥", 3.2, 0.6, 6.5, 3.2, 6.2, "#ff2e63");
+  box(2.6, 2.6, 0.3, "#9b5cff", -6.5, 1.3, 7.6); [-7.6, -5.4].forEach(px => box(0.4, 2.6, 1.2, "#ff2e63", px, 1.3, 7));
+  box(0.5, 0.4, 0.2, "#2c2825", -6.5, 1.7, 7.35); halang(-6.5, 7.2, 2.6, 1);
+  teks("PHOTOBOOTH", 3.2, 0.6, -6.5, 3.2, 6.8, "#9b5cff");
 
-    let currentRating = 5;
+  const tekan = {};
+  root.querySelectorAll("#t-pad button").forEach(btn => {
+    const k = btn.dataset.k;
+    btn.onpointerdown = e => { btn.setPointerCapture(e.pointerId); tekan[k] = true; };
+    btn.onpointerup = btn.onpointercancel = btn.onlostpointercapture = () => tekan[k] = false;
+  });
+  const KEY = { ArrowUp: "maju", ArrowDown: "mundur", ArrowLeft: "kiri", ArrowRight: "kanan", w: "maju", s: "mundur", a: "kiri", d: "kanan" };
+  let main = false, dekat = null;
+  const key = v => e => {
+    if (!root.isConnected || e.target.tagName === "INPUT") return;
+    if (KEY[e.key]) { tekan[KEY[e.key]] = v; e.preventDefault(); }
+    if (v && !e.repeat && (e.key === "e" || e.key === " ")) { e.preventDefault(); $("t-act").click(); }
+  };
+  addEventListener("keydown", key(true));
+  addEventListener("keyup", key(false));
+  $("t-go").onclick = () => { main = true; $("t-start").remove(); };
 
-    function renderStars() {
-      starsRow.innerHTML = "";
-      for (let i = 1; i <= 5; i++) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "star-btn" + (i <= currentRating ? " is-active" : "");
-        btn.setAttribute("aria-label", `Beri ${i} bintang`);
-        btn.innerHTML = `
-          <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges">
-            <path d="M5 1h2v2h1v1h3v2H9v1H8v2h1v2H7v-1H5v1H3V9h1V7H3V6H1V4h3V3h1V1z"
-              fill="#d8d1c2" stroke="#2c2825" stroke-width="0.6"/>
-          </svg>
-        `;
-        btn.addEventListener("click", () => {
-          currentRating = i;
-          renderStars();
-          SoundEngine.playPop(440 + i * 70, 0.08, "triangle");
+  $("t-act").onclick = () => {
+    if (!main || !dekat) return;
+    if (dekat === "kasir") return bayar();
+    if (dekat === "booth") { main = false; Object.keys(tekan).forEach(k => tekan[k] = false); return photobooth(() => { main = true; info(); say("Stripnya cakep. Mpui minta dicetak satu lagi. Sekarang ke kasir."); }); }
+    if (dekat === hati) { rahasia = true; say("Kamu nemu hati emasnya! Jagain ya 💛"); }
+    else { troli.push(dekat.b); say(dekat.b[4]); const isi = teks(dekat.b[1], 0.4, 0.4, 0.85 + (troli.length % 3 - 1) * 0.18, 0.95 + Math.floor((troli.length - 1) / 3) * 0.3, 0.1);
+      aku.g.add(isi); bunyi(880, 0.1); bunyi(1320, 0.15, "square", 0.1); }
+    ledakan(dekat.x, dekat.z);
+    dekat.obj.visible = false;
+    info();
+  };
+
+  // Mpui si beruang merah
+  const kucing = new T.Group(), M = "#e8203a", P = "#ffd9b0";
+  box(0.65, 0.65, 0.5, M, 0, 0.55, 0, kucing);
+  box(0.75, 0.65, 0.55, M, 0, 1.18, 0.05, kucing);
+  box(0.35, 0.25, 0.1, P, 0, 1.05, 0.36, kucing);
+  box(0.12, 0.08, 0.05, "#2c2825", 0, 1.12, 0.43, kucing);
+  [-0.28, 0.28].forEach(x => {
+    box(0.22, 0.22, 0.15, M, x, 1.58, 0.05, kucing);
+    box(0.09, 0.11, 0.05, "#2c2825", x * 0.65, 1.3, 0.34, kucing);
+    box(0.24, 0.25, 0.3, M, x * 0.8, 0.12, 0.05, kucing);
+    box(0.18, 0.45, 0.22, M, x * 1.55, 0.6, 0, kucing);
+  });
+  const ekor = box(0.2, 0.2, 0.15, M, 0, 0.45, -0.32, kucing);
+  kucing.position.set(1.5, 0, 9);
+  scene.add(kucing);
+  const meong = teks("Mpui! ♥", 1.8, 0.45, 0, 1.6, 0, "#ff5fa8");
+
+  const hatiTerbang = [];
+  box(0.5, 0.5, 0.35, "#ff3d94", 0.85, 0.6, 0.1, aku.g);
+  box(0.3, 0.06, 0.06, "#2c2825", 0.72, 0.95, 0.1, aku.g);
+  function ledakan(x, z) {
+    for (let i = 0; i < 10; i++) {
+      const o = teks("💗", 0.4, 0.4, x, 1.8, z);
+      hatiTerbang.push({ o, vx: Math.random() * 3 - 1.5, vy: 1 + Math.random() * 2, vz: Math.random() * 3 - 1.5, umur: 1 });
+    }
+  }
+
+  function adu() {
+    return new Promise(selesaiAdu => {
+      const d = document.createElement("div"); d.id = "adu"; root.append(d);
+      d.innerHTML = `<div class="atap">ADU TANGKAP MARTABAK</div><p></p><canvas width="300" height="380"></canvas><div></div>`;
+      const c = d.querySelector("canvas"), g = c.getContext("2d"), p = d.querySelector("p"), bawah = d.lastElementChild, skor = {};
+      let px = 150;
+      c.onpointerdown = c.onpointermove = e => { const r = c.getBoundingClientRect(); px = (e.clientX - r.left) * 300 / r.width; };
+      const tombol = (t, fn) => { bawah.innerHTML = ""; const b = document.createElement("button"); b.textContent = t; b.onclick = () => { bawah.innerHTML = ""; fn(); }; bawah.append(b); };
+      const giliran = n => {
+        p.textContent = "Giliran " + NAMA[n] + ". Geser jari: tangkap martabak, hindari alarm. Yang kalah traktir.";
+        tombol("Mulai " + NAMA[n], () => {
+          const awal = performance.now(); let benda = [], jeda = 0, lalu = awal; skor[n] = 0;
+          (function main(t) {
+            const k = Math.max(0, Math.min(3, (t - lalu) / 16.7)); lalu = t; jeda -= k;
+            if (jeda <= 0) { jeda = 26; benda.push({ x: 30 + Math.random() * 240, y: -20, m: Math.random() < 0.75 }); }
+            g.fillStyle = "#38c8ff"; g.fillRect(0, 0, 300, 380);
+            benda.forEach(o => {
+              o.y += 4 * k;
+              if (!o.kena && o.y > 300 && o.y < 350 && Math.abs(o.x - px) < 38) { o.kena = 1; skor[n] = Math.max(0, skor[n] + (o.m ? 1 : -1)); bunyi(o.m ? 1046 : 120, 0.12); }
+              if (o.kena) return;
+              if (o.m) { g.fillStyle = "#e89a2c"; g.beginPath(); g.arc(o.x, o.y, 20, Math.PI, 0); g.fill(); g.fillStyle = "#a85d14"; g.fillRect(o.x - 20, o.y, 40, 6); }
+              else { g.font = "32px serif"; g.textAlign = "center"; g.fillText("⏰", o.x, o.y); }
+            });
+            benda = benda.filter(o => !o.kena && o.y < 400);
+            g.imageSmoothingEnabled = false; g.drawImage(S[n], px - 30, 308, 60, 66);
+            const sisa = Math.ceil(12 - (t - awal) / 1000);
+            g.fillStyle = "#2a1a3e"; g.font = "bold 18px Silkscreen, monospace"; g.textAlign = "center"; g.fillText("Skor " + skor[n] + "  Waktu " + Math.max(0, sisa), 150, 26);
+            if (sisa > 0) return requestAnimationFrame(main);
+            if (n === "fai") return giliran("caca");
+            p.textContent = "Fai " + skor.fai + ", Caca " + skor.caca;
+            tombol("Kembali ke kasir", () => { d.remove(); selesaiAdu(skor); });
+          })(awal);
         });
-        starsRow.appendChild(btn);
-      }
-      starLabel.textContent = STAR_LABELS[currentRating] || "PILIH BINTANG (1–5)";
-    }
-
-    function loadSavedReview() {
-      try {
-        const data = JSON.parse(localStorage.getItem(STORAGE_KEYS.review));
-        if (data && data.message) {
-          savedSlipRating.textContent = "★".repeat(data.rating) + ` ${data.rating}/5`;
-          savedSlipTime.textContent = data.time;
-          savedSlipMsg.textContent = `"${data.message}"`;
-          savedSlip.classList.add("is-visible");
-          currentRating = data.rating;
-          renderStars();
-        } else {
-          savedSlip.classList.remove("is-visible");
-        }
-      } catch {
-        savedSlip.classList.remove("is-visible");
-      }
-    }
-
-    submitPsBtn.addEventListener("click", () => {
-      const msg = psTextarea.value.trim();
-      if (!msg) {
-        showToast("Tulis dulu P.S. balasan singkatnya ya!");
-        psTextarea.focus();
-        return;
-      }
-      const payload = {
-        rating: currentRating,
-        message: msg,
-        time: formatNowTime()
       };
-      localStorage.setItem(STORAGE_KEYS.review, JSON.stringify(payload));
-      loadSavedReview();
-      psTextarea.value = "";
-      SoundEngine.playXpChime();
-      const rect = submitPsBtn.getBoundingClientRect();
-      spawnPixelBurst(rect.left + rect.width / 2, rect.top, ["#eab308", "#34c77b", "#fcf9f2"], 16);
-      showToast("P.S. tersimpan & tercetak!");
+      giliran("fai");
     });
+  }
 
-    /* =========================================
-       CRISP SVG BARCODE GENERATOR
-    ========================================= */
-    function renderBarcode() {
-      const svg = document.getElementById("barcodeSvg");
-      const pattern = "211412211231211321121411221312112411221312112213112";
-      let x = 8;
-      let bars = "";
-      for (let i = 0; i < pattern.length; i++) {
-        const w = parseInt(pattern[i], 10) * 1.4;
-        if (i % 2 === 0) {
-          bars += `<rect x="${x.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="46" fill="#2c2825" />`;
-        }
-        x += w + 1.1;
+  // obrolan di kasir
+  function bayar() {
+    main = false;
+    Object.keys(tekan).forEach(k => tekan[k] = false);
+    const d = document.createElement("div"); d.id = "obrol"; root.append(d);
+    const ucap = (siapa, teksnya, pilihan = ["Lanjut ▶"]) => new Promise(ok => {
+      d.innerHTML = `<div class="gelembung ${siapa}"><b>${NAMA[siapa]}</b><p></p></div><div class="muka">${["fai", "mpui", "caca"].map(n => `<div class="${n === siapa ? "bicara" : ""}">${gambarSprite(n, 72)}</div>`).join("")}</div><div class="pilih"></div>`;
+      const p = d.querySelector("p");
+      const siap = () => {
+        const w = d.querySelector(".pilih");
+        if (w.children.length) return;
+        pilihan.forEach(label => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => ok(label); w.append(b); });
+      };
+      ketik(p, teksnya).then(siap);
+      d.querySelector(".gelembung").onclick = () => { clearInterval(p._i); p.textContent = teksnya; siap(); };
+    });
+    (async () => {
+      await ucap("caca", "Di sini bayarnya pakai kuis. Tiga soal tentang aku.", ["Gas"]);
+      const soal = [["Makanan kesukaan aku?", "Martabak telur", "Seblak", "Bakso"], ["Es krim kesukaan aku?", "Vanilla Oreo", "Cokelat", "Stroberi"], ["Baju tidur aku gambarnya?", "Monkey", "Beruang", "Dinosaurus"]];
+      skor = 0; let komentar = "";
+      for (const [tanya, benar, ...lain] of soal) {
+        const jawab = await ucap("caca", komentar + tanya, [benar, ...lain].sort(() => Math.random() - 0.5));
+        const tepat = jawab === benar;
+        if (tepat) skor++;
+        bunyi(tepat ? 1320 : 160, 0.3);
+        komentar = tepat ? "Betul! " : "Salah, yang benar " + benar + ". ";
       }
-      svg.setAttribute("viewBox", `0 0 ${Math.ceil(x + 8)} 46`);
-      svg.innerHTML = bars;
+      bayarPakai = skor === 3 ? "kuis, hadiah martabak telur" : "kuis, hukuman post story";
+      await ucap("caca", komentar + "Skor " + skor + "/3. " + (skor === 3 ? "Hadiahnya: aku jajanin martabak telur." : "Hukumannya: post foto kita di story."), ["Cetak struk"]);
+      d.remove(); selesai();
+    })();
+  }
+
+  intro(() => { $("t-go").click(); say("Dekati barang, lalu tekan Ambil."); });
+
+  let arah = Math.PI, lalu = performance.now();
+  const pos = aku.g.position, camPos = new T.Vector3(0, 6, 14);
+  const bebas = (x, z) => Math.abs(x) < 9.4 && Math.abs(z) < 11.4 &&
+    !solid.some(([sx, sz, w, d]) => Math.abs(x - sx) < w && Math.abs(z - sz) < d);
+
+  function loop(t) {
+    if (!root.isConnected) return ren.dispose();
+    requestAnimationFrame(loop);
+    const dt = Math.min((t - lalu) / 1000, 0.05);
+    lalu = t;
+    let jalan = 0;
+    if (main) {
+      arah += ((tekan.kiri ? 1 : 0) - (tekan.kanan ? 1 : 0)) * 2.4 * dt;
+      jalan = (tekan.maju ? 1 : 0) - (tekan.mundur ? 1 : 0);
+    }
+    const nx = pos.x + Math.sin(arah) * jalan * 4.5 * dt;
+    const nz = pos.z + Math.cos(arah) * jalan * 4.5 * dt;
+    if (bebas(nx, pos.z)) pos.x = nx;
+    if (bebas(pos.x, nz)) pos.z = nz;
+    aku.g.rotation.y = arah;
+    aku.kaki.forEach((k, i) => k.rotation.x = jalan ? Math.sin(t / 90) * (i ? 0.6 : -0.6) : 0);
+    camPos.lerp(new T.Vector3(pos.x - Math.sin(arah) * 5, 5, pos.z - Math.cos(arah) * 5), Math.min(1, dt * 5));
+    cam.position.copy(camPos);
+    cam.lookAt(pos.x, 1.5, pos.z);
+
+    // kucing mengejar, barang melayang di atas kepala
+    const dx = pos.x - kucing.position.x, dz = pos.z - kucing.position.z, j = Math.hypot(dx, dz);
+    if (j > 1.6) {
+      kucing.position.x += dx * dt * 1.8;
+      kucing.position.z += dz * dt * 1.8;
+      kucing.rotation.y = Math.atan2(dx, dz);
+    }
+    ekor.rotation.z = Math.sin(t / 250) * 0.4;
+    meong.position.set(kucing.position.x, 1.6, kucing.position.z);
+    meong.visible = t % 7000 < 1500;
+    for (let i = hatiTerbang.length - 1; i >= 0; i--) {
+      const h = hatiTerbang[i];
+      h.umur -= dt;
+      h.o.position.x += h.vx * dt;
+      h.o.position.y += h.vy * dt;
+      h.o.position.z += h.vz * dt;
+      h.o.material.opacity = Math.max(0, h.umur);
+      if (h.umur <= 0) { scene.remove(h.o); hatiTerbang.splice(i, 1); }
     }
 
-    /* =========================================
-       CONTROLS: SFX, REPLAY PRINT, RESET
-    ========================================= */
-    const sfxToggle = document.getElementById("sfxToggle");
-    const sfxLabel = document.getElementById("sfxLabel");
-    sfxToggle.addEventListener("click", () => {
-      const on = SoundEngine.toggle();
-      sfxToggle.classList.toggle("is-on", on);
-      sfxToggle.setAttribute("aria-pressed", String(on));
-      sfxLabel.textContent = on ? "SFX: ON" : "SFX: OFF";
-    });
-
-    document.getElementById("replayPrintBtn").addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      runPrintAnimation();
-      showToast("Mencetak ulang struk QC...");
-    });
-
-    document.getElementById("resetAllBtn").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEYS.coupons);
-      localStorage.removeItem(STORAGE_KEYS.scratch);
-      localStorage.removeItem(STORAGE_KEYS.review);
-      renderCoupons();
-      initScratchCard();
-      currentRating = 5;
-      renderStars();
-      loadSavedReview();
-      voiceElapsed = 0;
-      voiceProgress.style.width = "0%";
-      voiceTimer.textContent = "0:00 / 0:18";
-      stopVoicePlayer();
-      voiceStatus.textContent = "SIAP DIPUTAR";
-      SoundEngine.playPop(340, 0.1, "square");
-      showToast("Semua kupon, scratch card & P.S. sudah di-reset!");
-    });
-
-    /* Re-draw cobblestone cover on resize if not revealed yet */
-    window.addEventListener("resize", () => {
-      if (!isScratchRevealed) drawCobblestoneCover();
-    });
-
-    /* =========================================
-       BOOT ON LOAD
-    ========================================= */
-    window.addEventListener("load", () => {
-      renderBarcode();
-      renderCoupons();
-      renderStars();
-      loadSavedReview();
-      initScratchCard();
-      runPrintAnimation();
-    });
-  </script>
-<script src="toko.js"></script>
-</body>
-</html>
+    const jarak = o => Math.hypot(pos.x - o.x, pos.z - o.z);
+    dekat = [...items, hati].filter(o => o.obj.visible && jarak(o) < 2.3).sort((a, b) => jarak(a) - jarak(b))[0] || null;
+    if (!dekat && jarak({ x: 6.5, z: 7 }) < 2.8 && troli.length >= MIN && strip) dekat = "kasir";
+    if (!dekat && jarak({ x: -6.5, z: 7 }) < 3) dekat = "booth";
+    const act = $("t-act");
+    act.disabled = !main || !dekat;
+    act.textContent = dekat === "booth" ? "Foto 📸" : dekat === "kasir" ? "Bayar 💳" : dekat ? "Ambil " + (dekat === hati ? "💛" : dekat.b[1]) : "Ambil";
+    items.forEach((o, i) => o.obj.position.y = 2 + Math.sin(t / 350 + i) * 0.12);
+    ren.render(scene, cam);
+  }
+  requestAnimationFrame(loop);
+}
+})();
