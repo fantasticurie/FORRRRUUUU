@@ -12,7 +12,2035 @@ function wavSenyap() {
 }
 let hening;
 function buatHening() {
-  const n = 4000, b = new Uint8Array(44 + n).fill(128), v = new DataView(b.buffer);
+  const n = 4000, b = new Uint8Array(44 + n).fill(<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOKO TEMU • Struk Quality Control Reuni</title>
+  <!-- Google Fonts: Pixel headers + crisp readable monospace -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Silkscreen:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* =========================================
+       DESIGN TOKENS (Daylight Minicraft Theme)
+    ========================================= */
+    :root {
+      --bg-meadow: #e8efe4;
+      --bg-grid: rgba(116, 140, 108, 0.14);
+      --paper-cream: #fcf9f2;
+      --paper-alt: #f3eee1;
+      --ink-dark: #2c2825;
+      --ink-muted: #6c645a;
+      --wood-main: #8b6239;
+      --wood-light: #a87b4d;
+      --wood-dark: #5e3f21;
+      --stone-main: #b9b8b0;
+      --stone-light: #d6d5cd;
+      --stone-dark: #7d7c74;
+      --emerald: #1f8a5b;
+      --emerald-bright: #34c77b;
+      --emerald-bg: #e3f5ec;
+      --redstone: #b83b32;
+      --redstone-bg: #fbeaea;
+      --gold: #eab308;
+      --gold-dark: #a16207;
+      --gold-bg: #fef9c3;
+      --shadow-pixel: #b8c2b1;
+      --font-pixel: "Silkscreen", monospace;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-meadow);
+      /* Subtle tiled daylight crafting-meadow pixel grid */
+      background-image:
+        linear-gradient(var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px),
+        radial-gradient(rgba(139, 98, 57, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px, 24px 24px, 48px 48px;
+      background-position: 0 0, 0 0, 12px 12px;
+      color: var(--ink-dark);
+      font-family: var(--font-mono);
+      overflow-x: hidden;
+    }
+
+    /* Decorative subtle floating pixel stars/dots */
+    .meadow-decor {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .pixel-float {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      opacity: 0.45;
+      animation: floatPixel 7s ease-in-out infinite;
+    }
+
+    @keyframes floatPixel {
+      0%, 100% { transform: translateY(0px); opacity: 0.35; }
+      50% { transform: translateY(-10px); opacity: 0.7; }
+    }
+
+    /* Top-right SFX Pill Toggle */
+    .sfx-bar {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 100;
+    }
+
+    .sfx-btn {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      padding: 8px 11px;
+      background: var(--paper-cream);
+      color: var(--ink-dark);
+      border: 2px solid var(--ink-dark);
+      box-shadow: 3px 3px 0px var(--wood-dark);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .sfx-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--wood-dark);
+    }
+
+    .sfx-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--stone-dark);
+      border: 1px solid var(--ink-dark);
+      display: inline-block;
+    }
+
+    .sfx-btn.is-on .sfx-dot {
+      background: var(--emerald-bright);
+      box-shadow: 0 0 6px rgba(52, 199, 123, 0.8);
+    }
+
+    /* Main Stage Container */
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 58px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* =========================================
+       PIXEL THERMAL PRINTER DISPENSER
+    ========================================= */
+    .printer-unit {
+      width: 100%;
+      max-width: 428px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .printer-body {
+      background: var(--stone-main);
+      border: 3px solid var(--ink-dark);
+      box-shadow:
+        inset 0 4px 0 var(--stone-light),
+        inset 0 -4px 0 var(--stone-dark),
+        6px 6px 0 var(--shadow-pixel);
+      padding: 12px 14px 10px;
+      position: relative;
+    }
+
+    .printer-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .printer-brand {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: var(--ink-dark);
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .printer-wood-trim {
+      height: 10px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--wood-main) 0px,
+        var(--wood-main) 14px,
+        var(--wood-light) 14px,
+        var(--wood-light) 28px
+      );
+      border: 2px solid var(--wood-dark);
+      margin-bottom: 8px;
+    }
+
+    .printer-leds {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      color: var(--ink-dark);
+    }
+
+    .led-emerald {
+      width: 9px;
+      height: 9px;
+      background: var(--emerald-bright);
+      border: 2px solid var(--ink-dark);
+      animation: blinkLed 1.3s steps(2, start) infinite;
+    }
+
+    @keyframes blinkLed {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .printer-slot {
+      width: calc(100% - 10px);
+      height: 14px;
+      margin: 0 auto;
+      background: #221f1c;
+      border: 3px solid var(--ink-dark);
+      box-shadow: inset 0 4px 0 #111;
+      position: relative;
+      z-index: 12;
+    }
+
+    /* =========================================
+       RECEIPT PAPER & PRINT ANIMATION
+    ========================================= */
+    .receipt-viewport {
+      width: 100%;
+      max-width: 404px;
+      margin-top: -8px;
+      overflow: hidden;
+      padding: 0 6px 10px 0; /* space for pixel drop shadow */
+      position: relative;
+      z-index: 5;
+    }
+
+    .receipt-paper {
+      width: 100%;
+      background-color: var(--paper-cream);
+      /* Subtle thermal paper noise grain */
+      background-image:
+        radial-gradient(rgba(44, 40, 37, 0.03) 1px, transparent 0),
+        radial-gradient(rgba(139, 98, 57, 0.025) 1px, transparent 0);
+      background-size: 16px 16px;
+      background-position: 0 0, 8px 8px;
+      border-left: 2px solid var(--ink-dark);
+      border-right: 2px solid var(--ink-dark);
+      box-shadow: 6px 6px 0px var(--shadow-pixel);
+      position: relative;
+      transform-origin: top center;
+      will-change: transform, opacity;
+    }
+
+    .receipt-paper.is-printing {
+      animation: printRollDown 2.1s cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
+    }
+
+    @keyframes printRollDown {
+      0% {
+        transform: translateY(-96%);
+        opacity: 0.9;
+      }
+      18% { transform: translateY(-76%); }
+      24% { transform: translateY(-74%); }
+      44% { transform: translateY(-50%); }
+      52% { transform: translateY(-47%); }
+      74% { transform: translateY(-20%); }
+      82% { transform: translateY(-16%); }
+      100% {
+        transform: translateY(0%);
+        opacity: 1;
+      }
+    }
+
+    /* Pixelated sawtooth jagged bottom edge using inline SVG mask/background */
+    .receipt-bottom-edge {
+      width: 100%;
+      height: 12px;
+      display: block;
+      margin-bottom: -1px;
+    }
+
+    .receipt-inner {
+      padding: 20px 18px 14px;
+    }
+
+    /* Pixel Dividers */
+    .pixel-divider {
+      border: none;
+      border-top: 2px dashed #a89f91;
+      margin: 14px 0;
+    }
+
+    .tear-divider {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 18px 0 12px;
+      color: var(--ink-muted);
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      text-align: center;
+    }
+
+    .tear-divider::before,
+    .tear-divider::after {
+      content: "";
+      flex: 1;
+      border-top: 2px dashed var(--wood-main);
+    }
+
+    /* =========================================
+       1. HEADER & ITEMS
+    ========================================= */
+    .header-box {
+      text-align: center;
+      padding-bottom: 6px;
+    }
+
+    .header-emblem {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .store-title {
+      font-family: var(--font-pixel);
+      font-size: 16px;
+      line-height: 1.3;
+      margin: 0;
+      color: var(--ink-dark);
+      letter-spacing: 0.5px;
+    }
+
+    .store-subtitle {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin: 4px 0 8px;
+    }
+
+    .route-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 2px solid var(--emerald);
+      padding: 4px 10px;
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      box-shadow: 2px 2px 0 rgba(31, 138, 91, 0.2);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 3px;
+      font-size: 11px;
+      line-height: 1.5;
+      background: var(--paper-alt);
+      border: 2px solid #d7cfc0;
+      padding: 9px 11px;
+      margin-top: 12px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .meta-key {
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .meta-val {
+      font-weight: 700;
+      text-align: right;
+      color: var(--ink-dark);
+    }
+
+    .meta-val.is-active {
+      color: var(--emerald);
+    }
+
+    .section-title {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      color: var(--wood-dark);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 11px;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+
+    .item-name {
+      flex: 0 1 auto;
+      line-height: 1.35;
+    }
+
+    .item-dots {
+      flex: 1 1 auto;
+      min-width: 14px;
+      border-bottom: 2px dotted #b8b0a2;
+      transform: translateY(-2px);
+    }
+
+    .item-status {
+      flex: 0 0 auto;
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    .item-status.is-unlocked {
+      background: var(--emerald);
+      color: #fff;
+      padding: 1px 5px;
+    }
+
+    .totals-box {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 2px solid var(--ink-dark);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .total-xp {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: var(--emerald);
+    }
+
+    /* Rubber Stamp */
+    .stamp-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 16px 0 8px;
+      min-height: 62px;
+      align-items: center;
+    }
+
+    .qc-stamp {
+      display: inline-block;
+      padding: 7px 13px;
+      border: 3px solid var(--redstone);
+      outline: 2px dashed var(--redstone);
+      outline-offset: -6px;
+      color: var(--redstone);
+      background: rgba(184, 59, 50, 0.05);
+      text-align: center;
+      transform: rotate(-5.5deg) scale(1);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .qc-stamp.is-stamped {
+      opacity: 0.94;
+      animation: stampSlam 0.38s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
+    @keyframes stampSlam {
+      0% { transform: rotate(-10deg) scale(2.1); opacity: 0; }
+      65% { transform: rotate(-5deg) scale(0.92); opacity: 1; }
+      100% { transform: rotate(-5.5deg) scale(1); opacity: 0.94; }
+    }
+
+    .stamp-main {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      display: block;
+    }
+
+    .stamp-sub {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      display: block;
+      margin-top: 2px;
+      opacity: 0.88;
+    }
+
+    /* =========================================
+       2. CARE LABEL CARD
+    ========================================= */
+    .care-label {
+      background: #f6f2e8;
+      border: 2px solid var(--ink-dark);
+      box-shadow: 3px 3px 0px #d5cdbc;
+      padding: 10px 12px;
+      position: relative;
+      margin-top: 8px;
+    }
+
+    .care-label-badge {
+      display: inline-block;
+      font-family: var(--font-pixel);
+      font-size: 8.5px;
+      background: var(--wood-main);
+      color: #fff;
+      padding: 2px 7px;
+      margin-bottom: 8px;
+      border: 1px solid var(--ink-dark);
+    }
+
+    .care-item {
+      font-size: 10.5px;
+      line-height: 1.48;
+      margin: 0 0 6px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .care-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .care-key {
+      font-weight: 700;
+      color: var(--wood-dark);
+      white-space: nowrap;
+    }
+
+    /* =========================================
+       3. TEAR-OFF COUPONS
+    ========================================= */
+    .coupons-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 360px) {
+      .coupons-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .coupon-card {
+      background: #fffdf7;
+      border: 2px dashed var(--wood-main);
+      padding: 9px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      position: relative;
+      transition: transform 0.2s ease, opacity 0.25s ease, background 0.25s ease;
+      cursor: pointer;
+    }
+
+    .coupon-card:hover:not(.is-claimed) {
+      transform: translateY(-2px);
+      background: var(--emerald-bg);
+      border-color: var(--emerald);
+    }
+
+    .coupon-card.is-tearing {
+      animation: couponTear 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+    }
+
+    @keyframes couponTear {
+      0% { transform: rotate(0deg) scale(1); }
+      30% { transform: rotate(-4deg) scale(0.96); }
+      65% { transform: rotate(3deg) translateY(5px); opacity: 0.7; }
+      100% { transform: rotate(0deg) scale(1); opacity: 0.72; }
+    }
+
+    .coupon-card.is-claimed {
+      background: #ebe6da;
+      border-style: solid;
+      border-color: #b7afa0;
+      opacity: 0.8;
+      cursor: default;
+    }
+
+    .coupon-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .coupon-title {
+      font-family: var(--font-pixel);
+      font-size: 8.5px;
+      line-height: 1.3;
+      color: var(--ink-dark);
+    }
+
+    .coupon-desc {
+      font-size: 9.5px;
+      color: var(--ink-muted);
+      line-height: 1.35;
+      margin: 0;
+    }
+
+    .coupon-btn {
+      font-family: var(--font-pixel);
+      font-size: 8.5px;
+      padding: 5px 6px;
+      border: 2px solid var(--ink-dark);
+      background: var(--emerald);
+      color: #fff;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 2px 2px 0px var(--ink-dark);
+      text-align: center;
+    }
+
+    .coupon-card.is-claimed .coupon-btn {
+      background: #d8d1c2;
+      color: var(--emerald);
+      box-shadow: none;
+      border-color: #8f8778;
+    }
+
+    .claim-time {
+      font-size: 8.5px;
+      color: var(--ink-muted);
+      text-align: center;
+      display: block;
+    }
+
+    /* =========================================
+       3B. MYSTERY SCRATCH CARD (COBBLESTONE)
+    ========================================= */
+    .scratch-wrap {
+      margin-top: 12px;
+      border: 3px solid var(--gold-dark);
+      background: var(--gold-bg);
+      padding: 6px;
+      box-shadow: 4px 4px 0px rgba(161, 98, 7, 0.25);
+    }
+
+    .scratch-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-pixel);
+      font-size: 8.5px;
+      color: var(--gold-dark);
+      margin-bottom: 6px;
+      padding: 0 2px;
+    }
+
+    .scratch-stage {
+      position: relative;
+      width: 100%;
+      height: 126px;
+      border: 2px solid var(--ink-dark);
+      background: #fffdf5;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .scratch-reward {
+      position: absolute;
+      inset: 0;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .reward-badge {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      background: var(--gold);
+      color: var(--ink-dark);
+      padding: 3px 8px;
+      border: 2px solid var(--ink-dark);
+    }
+
+    .reward-text {
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.45;
+      color: var(--ink-dark);
+      margin: 0;
+    }
+
+    #scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+      transition: opacity 0.45s ease;
+      z-index: 3;
+    }
+
+    #scratchCanvas.is-revealed {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scratch-pct {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      color: var(--gold-dark);
+    }
+
+    /* =========================================
+       4A. MINI JUKEBOX VOICE NOTE PLAYER
+    ========================================= */
+    .jukebox-box {
+      background: var(--paper-alt);
+      border: 2px solid var(--ink-dark);
+      padding: 10px 11px;
+      box-shadow: 3px 3px 0px #d5cdbc;
+    }
+
+    .jukebox-title {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      color: var(--wood-dark);
+      margin: 0 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .jukebox-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .play-btn {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      background: var(--wood-main);
+      color: #fff;
+      border: 2px solid var(--ink-dark);
+      box-shadow: 2px 2px 0px var(--ink-dark);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .play-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0px var(--ink-dark);
+    }
+
+    .jukebox-track {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 18px;
+    }
+
+    .eq-bar {
+      width: 6px;
+      height: 4px;
+      background: var(--emerald);
+      border: 1px solid var(--ink-dark);
+      transition: height 0.12s ease;
+    }
+
+    .jukebox-box.is-playing .eq-bar {
+      animation: eqBounce 0.6s ease-in-out infinite alternate;
+    }
+
+    .jukebox-box.is-playing .eq-bar:nth-child(2) { animation-delay: 0.12s; }
+    .jukebox-box.is-playing .eq-bar:nth-child(3) { animation-delay: 0.25s; }
+    .jukebox-box.is-playing .eq-bar:nth-child(4) { animation-delay: 0.08s; }
+    .jukebox-box.is-playing .eq-bar:nth-child(5) { animation-delay: 0.32s; }
+    .jukebox-box.is-playing .eq-bar:nth-child(6) { animation-delay: 0.18s; }
+    .jukebox-box.is-playing .eq-bar:nth-child(7) { animation-delay: 0.05s; }
+    .jukebox-box.is-playing .eq-bar:nth-child(8) { animation-delay: 0.28s; }
+
+    @keyframes eqBounce {
+      0% { height: 4px; }
+      100% { height: 18px; }
+    }
+
+    .progress-rail {
+      width: 100%;
+      height: 6px;
+      background: #ddd6c7;
+      border: 1px solid var(--ink-dark);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--emerald);
+    }
+
+    .jukebox-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      color: var(--ink-muted);
+    }
+
+    .micro-note {
+      font-size: 9px;
+      font-style: italic;
+      color: var(--ink-muted);
+      margin: 6px 0 0;
+    }
+
+    /* =========================================
+       4B. 5-STAR REVIEW & P.S. SLIP
+    ========================================= */
+    .review-box {
+      margin-top: 14px;
+      background: #fffdf7;
+      border: 2px dashed #a89f91;
+      padding: 11px;
+    }
+
+    .stars-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 6px 0 4px;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      padding: 2px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .star-btn:hover {
+      transform: scale(1.18);
+    }
+
+    .star-btn.is-active svg path {
+      fill: var(--gold);
+    }
+
+    .star-label {
+      font-family: var(--font-pixel);
+      font-size: 8.5px;
+      color: var(--gold-dark);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .ps-textarea {
+      width: 100%;
+      min-height: 68px;
+      padding: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      border: 2px solid var(--ink-dark);
+      background: var(--paper-cream);
+      color: var(--ink-dark);
+      resize: vertical;
+      outline: none;
+    }
+
+    .ps-textarea:focus {
+      border-color: var(--emerald);
+    }
+
+    .submit-ps-btn {
+      margin-top: 8px;
+      width: 100%;
+      font-family: var(--font-pixel);
+      font-size: 9.5px;
+      padding: 8px 10px;
+      background: var(--emerald);
+      color: #fff;
+      border: 2px solid var(--ink-dark);
+      box-shadow: 3px 3px 0px var(--ink-dark);
+      cursor: pointer;
+    }
+
+    .submit-ps-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink-dark);
+    }
+
+    .saved-slip {
+      margin-top: 10px;
+      padding: 9px 10px;
+      background: var(--emerald-bg);
+      border: 2px solid var(--emerald);
+      font-size: 10.5px;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .saved-slip.is-visible {
+      display: block;
+      animation: fadePop 0.3s ease;
+    }
+
+    @keyframes fadePop {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .saved-slip-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-pixel);
+      font-size: 8.5px;
+      color: var(--emerald);
+      margin-bottom: 4px;
+    }
+
+    /* =========================================
+       4C. BARCODE & FOOTER
+    ========================================= */
+    .barcode-section {
+      text-align: center;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 2px dashed #a89f91;
+    }
+
+    .barcode-svg {
+      width: 100%;
+      max-width: 240px;
+      height: 46px;
+      display: block;
+      margin: 0 auto 4px;
+    }
+
+    .barcode-code {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--ink-dark);
+      font-weight: 700;
+    }
+
+    .receipt-footer-msg {
+      margin-top: 10px;
+      font-size: 10px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .receipt-thanks {
+      margin-top: 6px;
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      color: var(--wood-dark);
+    }
+
+    /* =========================================
+       PREVIEW CONTROLS (Outside Receipt)
+    ========================================= */
+    .preview-controls {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 404px;
+    }
+
+    .ctrl-btn {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      padding: 9px 12px;
+      background: var(--paper-cream);
+      color: var(--ink-dark);
+      border: 2px solid var(--ink-dark);
+      box-shadow: 3px 3px 0px var(--shadow-pixel);
+      cursor: pointer;
+    }
+
+    .ctrl-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--shadow-pixel);
+    }
+
+    /* Toast feedback (no alert()) */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink-dark);
+      color: #fff;
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      padding: 8px 14px;
+      border: 2px solid var(--emerald-bright);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Pixel Confetti / XP Particle Layer */
+    .particle-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 150;
+      overflow: hidden;
+    }
+
+    .xp-particle {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border: 1px solid rgba(44, 40, 37, 0.5);
+      will-change: transform, opacity;
+    }
+
+    .xp-text {
+      position: fixed;
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: var(--emerald);
+      text-shadow: 1px 1px 0 #fff, -1px -1px 0 #fff;
+      pointer-events: none;
+      z-index: 160;
+      animation: xpFloatUp 0.9s ease-out forwards;
+    }
+
+    @keyframes xpFloatUp {
+      0% { transform: translate(-50%, 0); opacity: 1; }
+      100% { transform: translate(-50%, -36px); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Subtle daylight meadow pixel decorations -->
+  <div class="meadow-decor" aria-hidden="true">
+    <span class="pixel-float" style="top:12%; left:8%; background:#34c77b;"></span>
+    <span class="pixel-float" style="top:24%; right:10%; background:#eab308; animation-delay:1.2s;"></span>
+    <span class="pixel-float" style="top:58%; left:5%; background:#8b6239; animation-delay:2.1s;"></span>
+    <span class="pixel-float" style="top:72%; right:6%; background:#34c77b; animation-delay:0.7s;"></span>
+    <span class="pixel-float" style="top:86%; left:14%; background:#eab308; animation-delay:3s;"></span>
+  </div>
+
+  <!-- Top-right SFX Pill Toggle -->
+  <div class="sfx-bar">
+    <button type="button" id="sfxToggle" class="sfx-btn" aria-pressed="false">
+      <span class="sfx-dot"></span>
+      <span id="sfxLabel">SFX: OFF</span>
+    </button>
+  </div>
+
+  <main class="page-wrap">
+    <!-- Pixel Thermal Printer Dispenser -->
+    <header class="printer-unit" aria-label="Thermal Printer Dispenser">
+      <div class="printer-body">
+        <div class="printer-wood-trim"></div>
+        <div class="printer-top-row">
+          <div class="printer-brand">
+            <!-- Tiny pixel printer icon -->
+            <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="3" y="1" width="10" height="4" fill="#fcf9f2" stroke="#2c2825" stroke-width="1"/>
+              <rect x="1" y="5" width="14" height="7" fill="#a87b4d" stroke="#2c2825" stroke-width="1"/>
+              <rect x="3" y="9" width="10" height="6" fill="#fcf9f2" stroke="#2c2825" stroke-width="1"/>
+              <rect x="11" y="6" width="2" height="2" fill="#34c77b"/>
+            </svg>
+            <span>QC-PRINTER v1.0</span>
+          </div>
+          <div class="printer-leds">
+            <span class="led-emerald"></span>
+            <span>ONLINE</span>
+          </div>
+        </div>
+        <div class="printer-slot"></div>
+      </div>
+    </header>
+
+    <!-- Rolling Receipt Paper Viewport -->
+    <section class="receipt-viewport" aria-label="Struk Quality Control">
+      <article id="receiptPaper" class="receipt-paper is-printing">
+        <div class="receipt-inner">
+          <!-- 1. OPENING & HEADER -->
+          <div class="header-box">
+            <div class="header-emblem" aria-hidden="true">
+              <!-- Pixel Emerald -->
+              <svg width="18" height="18" viewBox="0 0 12 12" shape-rendering="crispEdges">
+                <rect x="4" y="1" width="4" height="1" fill="#1f8a5b"/>
+                <rect x="3" y="2" width="6" height="1" fill="#34c77b"/>
+                <rect x="2" y="3" width="8" height="6" fill="#34c77b"/>
+                <rect x="3" y="3" width="2" height="4" fill="#a7f3d0"/>
+                <rect x="3" y="9" width="6" height="1" fill="#1f8a5b"/>
+                <rect x="4" y="10" width="4" height="1" fill="#14532d"/>
+              </svg>
+              <!-- Pixel Heart -->
+              <svg width="18" height="18" viewBox="0 0 12 12" shape-rendering="crispEdges">
+                <rect x="2" y="2" width="3" height="2" fill="#b83b32"/>
+                <rect x="7" y="2" width="3" height="2" fill="#b83b32"/>
+                <rect x="1" y="3" width="10" height="3" fill="#dc4f45"/>
+                <rect x="2" y="6" width="8" height="2" fill="#b83b32"/>
+                <rect x="3" y="8" width="6" height="1" fill="#b83b32"/>
+                <rect x="4" y="9" width="4" height="1" fill="#8c261f"/>
+                <rect x="5" y="10" width="2" height="1" fill="#8c261f"/>
+              </svg>
+            </div>
+            <h1 class="store-title">TOKO TEMU • LAB QC</h1>
+            <p class="store-subtitle">Tasya &amp; Fairuz | Divisi Reuni</p>
+            <div class="route-badge">Madiun ⇄ Bekasi/Bogor</div>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta-row">
+              <span class="meta-key">NO. ORDER :</span>
+              <span class="meta-val">#REUNI-2026</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-key">EDISI     :</span>
+              <span class="meta-val">Liburan Semester</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-key">PENERIMA  :</span>
+              <span class="meta-val">Fairuz Azri</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-key">PENGIRIM  :</span>
+              <span class="meta-val">Tasya</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-key">STATUS    :</span>
+              <span class="meta-val is-active">0 KM — ACTIVE</span>
+            </div>
+          </div>
+
+          <hr class="pixel-divider" />
+
+          <h2 class="section-title">
+            <svg width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="1" y="1" width="10" height="10" fill="#a87b4d" stroke="#2c2825" stroke-width="1"/>
+              <rect x="3" y="3" width="6" height="2" fill="#fcf9f2"/>
+              <rect x="3" y="6" width="6" height="2" fill="#fcf9f2"/>
+            </svg>
+            RINCIAN TRANSAKSI LDR
+          </h2>
+
+          <div class="items-list">
+            <div class="item-row">
+              <span class="item-name">1x Sabar nunggu weekend</span>
+              <span class="item-dots"></span>
+              <span class="item-status">LUNAS</span>
+            </div>
+            <div class="item-row">
+              <span class="item-name">482x Chat "Udah makan belum?"</span>
+              <span class="item-dots"></span>
+              <span class="item-status">LUNAS</span>
+            </div>
+            <div class="item-row">
+              <span class="item-name">99x VC nge-lag tapi lanjut</span>
+              <span class="item-dots"></span>
+              <span class="item-status">LUNAS</span>
+            </div>
+            <div class="item-row">
+              <span class="item-name">1x Kangen dadakan tengah malam</span>
+              <span class="item-dots"></span>
+              <span class="item-status">LUNAS</span>
+            </div>
+            <div class="item-row">
+              <span class="item-name">1x Paket Ketemu Langsung</span>
+              <span class="item-dots"></span>
+              <span class="item-status is-unlocked">UNLOCKED</span>
+            </div>
+          </div>
+
+          <div class="totals-box">
+            <div class="total-row">
+              <span>SISA JARAK</span>
+              <span>0 KM</span>
+            </div>
+            <div class="total-row">
+              <span>EXP REUNI</span>
+              <span class="total-xp">+9999 XP</span>
+            </div>
+          </div>
+
+          <!-- Tilted Rubber Stamp -->
+          <div class="stamp-wrap">
+            <div id="qcStamp" class="qc-stamp">
+              <span class="stamp-main">LOLOS UJI QC: SIAP JALAN</span>
+              <span class="stamp-sub">VERIFIED • DES 2026</span>
+            </div>
+          </div>
+
+          <!-- 2. CARE LABEL SINGKAT -->
+          <div class="care-label">
+            <span class="care-label-badge">[ CARE LABEL &amp; GARANSI ]</span>
+            <p class="care-item">
+              <span class="care-key">PERHATIAN:</span>
+              <span>Kalau unit mendadak diem atau lowbat, segera isi ulang pakai kopi atau makan bareng.</span>
+            </p>
+            <p class="care-item">
+              <span class="care-key">GARANSI:</span>
+              <span>Bebas gangguan sinyal &amp; layar nge-lag berlaku selama liburan semester.</span>
+            </p>
+            <p class="care-item">
+              <span class="care-key">SARAN:</span>
+              <span>Jangan di-skip foto bareng sebelum pulang.</span>
+            </p>
+          </div>
+
+          <!-- 3. KUPON SOBEK + SCRATCH CARD -->
+          <div class="tear-divider">
+            <!-- Pixel scissors -->
+            <svg width="14" height="12" viewBox="0 0 14 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="1" y="1" width="3" height="3" fill="none" stroke="#8b6239" stroke-width="1"/>
+              <rect x="1" y="8" width="3" height="3" fill="none" stroke="#8b6239" stroke-width="1"/>
+              <rect x="4" y="3" width="4" height="2" fill="#2c2825"/>
+              <rect x="4" y="7" width="4" height="2" fill="#2c2825"/>
+              <rect x="8" y="5" width="5" height="2" fill="#2c2825"/>
+            </svg>
+            <span>POTONG / TAP KUPON</span>
+          </div>
+
+          <div id="couponsGrid" class="coupons-grid"></div>
+
+          <!-- Mystery Scratch Card -->
+          <div class="scratch-wrap">
+            <div class="scratch-header">
+              <span>★ BLOK MISTERI</span>
+              <span id="scratchPct" class="scratch-pct">0% DIGOSOK</span>
+            </div>
+            <div class="scratch-stage" id="scratchStage">
+              <div class="scratch-reward">
+                <span class="reward-badge">SIDE QUEST UNLOCKED!</span>
+                <p class="reward-text">
+                  Foto candid berdua dalam 10 detik setelah scan QR ini + 1x High-Five tanda misi LDR resmi selesai!
+                </p>
+              </div>
+              <canvas id="scratchCanvas" aria-label="Gosok blok misteri ini"></canvas>
+            </div>
+          </div>
+
+          <hr class="pixel-divider" />
+
+          <!-- 4A. MINI JUKEBOX VOICE NOTE -->
+          <div id="jukeboxBox" class="jukebox-box">
+            <h3 class="jukebox-title">
+              <svg width="14" height="14" viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="1" y="2" width="12" height="11" fill="#8b6239" stroke="#2c2825" stroke-width="1"/>
+                <rect x="3" y="4" width="8" height="2" fill="#2c2825"/>
+                <rect x="4" y="8" width="2" height="3" fill="#eab308"/>
+                <rect x="8" y="7" width="2" height="4" fill="#34c77b"/>
+              </svg>
+              P.S. SUARA DARI TASYA
+            </h3>
+            <div class="jukebox-controls">
+              <button type="button" id="playVoiceBtn" class="play-btn" aria-label="Putar atau jeda pesan suara">
+                <svg id="playIcon" width="14" height="14" viewBox="0 0 12 12" shape-rendering="crispEdges">
+                  <polygon points="2,1 11,6 2,11" fill="#fcf9f2"/>
+                </svg>
+              </button>
+              <div class="jukebox-track">
+                <div class="eq-bars" aria-hidden="true">
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                </div>
+                <div class="progress-rail">
+                  <div id="voiceProgress" class="progress-fill"></div>
+                </div>
+                <div class="jukebox-meta">
+                  <span id="voiceStatus">SIAP DIPUTAR</span>
+                  <span id="voiceTimer">0:00 / 0:18</span>
+                </div>
+              </div>
+            </div>
+            <p class="micro-note">(Preview audio — ganti dengan file voicenote.mp3 nanti)</p>
+          </div>
+
+          <!-- 4B. 5-STAR REVIEW & P.S. BALASAN -->
+          <div class="review-box">
+            <h3 class="section-title" style="margin-bottom: 4px;">
+              BERI ULASAN &amp; P.S. BALASAN
+            </h3>
+            <div class="stars-row" id="starsRow" role="group" aria-label="Rating bintang">
+              <!-- Populated by JS -->
+            </div>
+            <span id="starLabel" class="star-label">PILIH BINTANG (1–5)</span>
+            <textarea
+              id="psTextarea"
+              class="ps-textarea"
+              placeholder="Tulis P.S. balasan atau kesan pertemuan hari ini..."
+            ></textarea>
+            <button type="button" id="submitPsBtn" class="submit-ps-btn">
+              KIRIM &amp; CETAK P.S.
+            </button>
+
+            <div id="savedSlip" class="saved-slip" aria-live="polite">
+              <div class="saved-slip-head">
+                <span id="savedSlipRating">★ 5/5</span>
+                <span id="savedSlipTime">—</span>
+              </div>
+              <div id="savedSlipMsg"></div>
+              <div class="micro-note" style="margin-top:5px;">
+                (Disimpan lokal di perangkat — siap disambung Firebase)
+              </div>
+            </div>
+          </div>
+
+          <!-- 4C. BARCODE PENUTUP -->
+          <div class="barcode-section">
+            <svg id="barcodeSvg" class="barcode-svg" viewBox="0 0 220 46" aria-hidden="true"></svg>
+            <div class="barcode-code">2026-LDR-000KM-OK</div>
+            <p class="receipt-footer-msg">
+              Simpan sebagai bukti garansi ketemu langsung. ♥
+            </p>
+            <div class="receipt-thanks">TERIMA KASIH SUDAH DATANG!</div>
+          </div>
+        </div>
+
+        <!-- Pixelated sawtooth jagged bottom edge -->
+        <svg class="receipt-bottom-edge" viewBox="0 0 400 12" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            d="M0,0 L400,0 L400,2 L390,11 L380,2 L370,11 L360,2 L350,11 L340,2 L330,11 L320,2 L310,11 L300,2 L290,11 L280,2 L270,11 L260,2 L250,11 L240,2 L230,11 L220,2 L210,11 L200,2 L190,11 L180,2 L170,11 L160,2 L150,11 L140,2 L130,11 L120,2 L110,11 L100,2 L90,11 L80,2 L70,11 L60,2 L50,11 L40,2 L30,11 L20,2 L10,11 L0,2 Z"
+            fill="#fcf9f2"
+          />
+          <path
+            d="M0,2 L10,11 L20,2 L30,11 L40,2 L50,11 L60,2 L70,11 L80,2 L90,11 L100,2 L110,11 L120,2 L130,11 L140,2 L150,11 L160,2 L170,11 L180,2 L190,11 L200,2 L210,11 L220,2 L230,11 L240,2 L250,11 L260,2 L270,11 L280,2 L290,11 L300,2 L310,11 L320,2 L330,11 L340,2 L350,11 L360,2 L370,11 L380,2 L390,11 L400,2"
+            fill="none"
+            stroke="#2c2825"
+            stroke-width="2"
+          />
+        </svg>
+      </article>
+    </section>
+
+    <!-- Preview Controls for Tasya (Outside Receipt) -->
+    <div class="preview-controls" aria-label="Kontrol Preview">
+      <button type="button" id="replayPrintBtn" class="ctrl-btn">↻ Ulangi Animasi Print</button>
+      <button type="button" id="resetAllBtn" class="ctrl-btn">⟲ Reset Kupon &amp; Scratch</button>
+    </div>
+  </main>
+
+  <div id="particleLayer" class="particle-layer" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    /* =========================================
+       LOCAL STORAGE KEYS & DATA
+    ========================================= */
+    const STORAGE_KEYS = {
+      coupons: "tokotemu_qc_coupons_v1",
+      scratch: "tokotemu_qc_scratch_v1",
+      review: "tokotemu_qc_review_v1"
+    };
+
+    const COUPONS_DATA = [
+      {
+        id: "makan",
+        title: "BEBAS MILIH MAKAN",
+        desc: 'Tanpa kata "terserah" (1x pakai)',
+        icon: `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="2" y="2" width="8" height="2" fill="#d97706"/><rect x="1" y="5" width="10" height="2" fill="#1f8a5b"/><rect x="2" y="8" width="8" height="2" fill="#b45309"/></svg>`
+      },
+      {
+        id: "fotobox",
+        title: "FOTO BOX GAYA ANEH",
+        desc: "Wajib 1 pose paling random",
+        icon: `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="3" width="10" height="7" fill="#5e3f21"/><rect x="4" y="1" width="4" height="2" fill="#8b6239"/><rect x="4" y="5" width="4" height="4" fill="#a7f3d0"/></svg>`
+      },
+      {
+        id: "cerita",
+        title: "SESI CERITA BEBAS",
+        desc: "Curhat tanpa disela & fokus",
+        icon: `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="1" y="2" width="10" height="6" fill="#34c77b"/><rect x="3" y="8" width="2" height="2" fill="#34c77b"/><rect x="3" y="4" width="6" height="1" fill="#fcf9f2"/><rect x="3" y="6" width="4" height="1" fill="#fcf9f2"/></svg>`
+      },
+      {
+        id: "kopi",
+        title: "RECHARGE KOPI / JAJAN",
+        desc: "Traktir minuman favorit",
+        icon: `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges"><rect x="2" y="4" width="6" height="6" fill="#8b6239"/><rect x="8" y="5" width="2" height="3" fill="none" stroke="#8b6239" stroke-width="1"/><rect x="4" y="1" width="1" height="2" fill="#b9b8b0"/><rect x="6" y="2" width="1" height="1" fill="#b9b8b0"/></svg>`
+      }
+    ];
+
+    const STAR_LABELS = {
+      1: "1/5 — BUTUH KOPI CEPAT",
+      2: "2/5 — LUMAYAN, LANJUT",
+      3: "3/5 — SERU BANGET",
+      4: "4/5 — KANGEN TEROBATI",
+      5: "5/5 — TERBAIK!"
+    };
+
+    /* =========================================
+       WEB AUDIO API SYNTH (No external files)
+    ========================================= */
+    const SoundEngine = {
+      ctx: null,
+      enabled: false,
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      toggle() {
+        this.enabled = !this.enabled;
+        if (this.enabled) {
+          this.ensureContext();
+          this.playPop(620, 0.08);
+        }
+        return this.enabled;
+      },
+      playPop(freq = 520, dur = 0.09, type = "square") {
+        if (!this.enabled) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.4, now + dur);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      },
+      playXpChime() {
+        if (!this.enabled) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          setTimeout(() => this.playPop(f, 0.11, "triangle"), idx * 65);
+        });
+      },
+      playPrinterTick() {
+        if (!this.enabled) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(140 + Math.random() * 45, now);
+        gain.gain.setValueAtTime(0.02, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.03);
+      },
+      playStampThud() {
+        if (!this.enabled) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(135, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.19);
+      }
+    };
+
+    /* =========================================
+       HELPERS: TOAST, PARTICLES, TIME
+    ========================================= */
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("is-show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("is-show"), 2200);
+    }
+
+    function formatNowTime() {
+      const d = new Date();
+      return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function spawnPixelBurst(x, y, colors = ["#34c77b", "#eab308", "#1f8a5b", "#b83b32"], count = 14) {
+      const layer = document.getElementById("particleLayer");
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "xp-particle";
+        el.style.left = x + "px";
+        el.style.top = y + "px";
+        el.style.background = colors[Math.floor(Math.random() * colors.length)];
+        layer.appendChild(el);
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
+        const speed = 40 + Math.random() * 65;
+        const dx = Math.cos(angle) * speed;
+        const dy = Math.sin(angle) * speed - 20;
+
+        el.animate(
+          [
+            { transform: "translate(0, 0) scale(1)", opacity: 1 },
+            { transform: `translate(${dx}px, ${dy + 40}px) scale(0.4)`, opacity: 0 }
+          ],
+          { duration: 600 + Math.random() * 250, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }
+        ).onfinish = () => el.remove();
+      }
+    }
+
+    function spawnXpLabel(x, y, text = "+100 XP") {
+      const el = document.createElement("div");
+      el.className = "xp-text";
+      el.textContent = text;
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+
+    /* =========================================
+       PRINT ANIMATION & STAMP
+    ========================================= */
+    const receiptPaper = document.getElementById("receiptPaper");
+    const qcStamp = document.getElementById("qcStamp");
+    let printTickInterval = null;
+    let stampTimeout = null;
+
+    function runPrintAnimation() {
+      clearInterval(printTickInterval);
+      clearTimeout(stampTimeout);
+
+      qcStamp.classList.remove("is-stamped");
+      receiptPaper.classList.remove("is-printing");
+      void receiptPaper.offsetWidth; // reflow to restart animation
+      receiptPaper.classList.add("is-printing");
+
+      let ticks = 0;
+      printTickInterval = setInterval(() => {
+        SoundEngine.playPrinterTick();
+        ticks++;
+        if (ticks >= 18) clearInterval(printTickInterval);
+      }, 105);
+
+      stampTimeout = setTimeout(() => {
+        qcStamp.classList.add("is-stamped");
+        SoundEngine.playStampThud();
+      }, 1950);
+    }
+
+    /* =========================================
+       COUPONS RENDER & TEAR LOGIC
+    ========================================= */
+    function loadClaimedCoupons() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.coupons)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveClaimedCoupons(obj) {
+      localStorage.setItem(STORAGE_KEYS.coupons, JSON.stringify(obj));
+    }
+
+    function renderCoupons() {
+      const grid = document.getElementById("couponsGrid");
+      const claimed = loadClaimedCoupons();
+      grid.innerHTML = "";
+
+      COUPONS_DATA.forEach((c) => {
+        const isClaimed = Boolean(claimed[c.id]);
+        const card = document.createElement("div");
+        card.className = "coupon-card" + (isClaimed ? " is-claimed" : "");
+        card.innerHTML = `
+          <div>
+            <div class="coupon-top">
+              ${c.icon}
+              <div class="coupon-title">${c.title}</div>
+            </div>
+            <p class="coupon-desc" style="margin-top:5px;">${c.desc}</p>
+          </div>
+          <div>
+            <button type="button" class="coupon-btn" ${isClaimed ? "disabled" : ""}>
+              ${isClaimed ? "CLAIMED ✓" : "KLAIM"}
+            </button>
+            ${isClaimed ? `<span class="claim-time">Disobek • ${claimed[c.id]}</span>` : ""}
+          </div>
+        `;
+
+        if (!isClaimed) {
+          card.addEventListener("click", (e) => {
+            const rect = card.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+
+            card.classList.add("is-tearing");
+            SoundEngine.playXpChime();
+            spawnPixelBurst(cx, cy);
+            spawnXpLabel(cx, cy - 12, "+100 XP");
+
+            const updated = loadClaimedCoupons();
+            updated[c.id] = formatNowTime();
+            saveClaimedCoupons(updated);
+
+            setTimeout(() => {
+              renderCoupons();
+              showToast(`Kupon "${c.title}" berhasil diklaim!`);
+            }, 420);
+          });
+        }
+
+        grid.appendChild(card);
+      });
+    }
+
+    /* =========================================
+       SCRATCH CARD: COBBLESTONE MYSTERY BLOCK
+    ========================================= */
+    const scratchCanvas = document.getElementById("scratchCanvas");
+    const scratchStage = document.getElementById("scratchStage");
+    const scratchPctEl = document.getElementById("scratchPct");
+    const sCtx = scratchCanvas.getContext("2d");
+
+    let isScratching = false;
+    let isScratchRevealed = false;
+    let lastDustTime = 0;
+
+    function drawCobblestoneCover() {
+      const rect = scratchStage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      scratchCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      scratchCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+
+      // Base warm cobblestone gray
+      sCtx.fillStyle = "#9c9b92";
+      sCtx.fillRect(0, 0, w, h);
+
+      // Pixel block squares (layered moss & stone)
+      const tile = 14;
+      const tones = ["#a8a79e", "#8f8e86", "#b8b7ae", "#7d7c74", "#999d8b"];
+      for (let y = 0; y < h; y += tile) {
+        for (let x = 0; x < w; x += tile) {
+          sCtx.fillStyle = tones[(Math.floor(x / tile) * 3 + Math.floor(y / tile) * 7) % tones.length];
+          sCtx.fillRect(x, y, tile - 1, tile - 1);
+          // Subtle inner highlight
+          sCtx.fillStyle = "rgba(255,255,255,0.14)";
+          sCtx.fillRect(x + 1, y + 1, tile - 4, 2);
+        }
+      }
+
+      // Subtle cracks
+      sCtx.strokeStyle = "#5c5b55";
+      sCtx.lineWidth = 2;
+      sCtx.beginPath();
+      sCtx.moveTo(w * 0.18, h * 0.2);
+      sCtx.lineTo(w * 0.26, h * 0.45);
+      sCtx.lineTo(w * 0.21, h * 0.65);
+      sCtx.moveTo(w * 0.78, h * 0.75);
+      sCtx.lineTo(w * 0.72, h * 0.5);
+      sCtx.lineTo(w * 0.84, h * 0.3);
+      sCtx.stroke();
+
+      // Center label
+      sCtx.fillStyle = "rgba(44, 40, 37, 0.78)";
+      sCtx.fillRect(w / 2 - 96, h / 2 - 18, 192, 36);
+      sCtx.strokeStyle = "#eab308";
+      sCtx.lineWidth = 2;
+      sCtx.strokeRect(w / 2 - 96, h / 2 - 18, 192, 36);
+
+      sCtx.fillStyle = "#fcf9f2";
+      sCtx.font = "bold 11px Silkscreen, monospace";
+      sCtx.textAlign = "center";
+      sCtx.textBaseline = "middle";
+      sCtx.fillText("GOSOK / TAMBANG!", w / 2, h / 2);
+    }
+
+    function calculateClearedPercent() {
+      const w = scratchCanvas.width;
+      const h = scratchCanvas.height;
+      const data = sCtx.getImageData(0, 0, w, h).data;
+      let transparent = 0;
+      const step = 16; // sample fast
+      let total = 0;
+      for (let i = 3; i < data.length; i += 4 * step) {
+        total++;
+        if (data[i] < 128) transparent++;
+      }
+      return Math.round((transparent / Math.max(1, total)) * 100);
+    }
+
+    function scratchAt(clientX, clientY) {
+      if (isScratchRevealed) return;
+      const rect = scratchCanvas.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      sCtx.globalCompositeOperation = "destination-out";
+      // Blocky pixel-brush clearing
+      sCtx.fillRect(x - 16, y - 16, 32, 32);
+      sCtx.fillRect(x - 22, y - 10, 44, 20);
+      sCtx.globalCompositeOperation = "source-over";
+
+      const now = Date.now();
+      if (now - lastDustTime > 90) {
+        lastDustTime = now;
+        spawnPixelBurst(clientX, clientY, ["#9c9b92", "#7d7c74", "#d6d5cd", "#eab308"], 4);
+        SoundEngine.playPrinterTick();
+      }
+
+      const pct = calculateClearedPercent();
+      scratchPctEl.textContent = `${pct}% DIGOSOK`;
+
+      if (pct >= 45) {
+        revealScratchCard(clientX, clientY);
+      }
+    }
+
+    function revealScratchCard(x, y) {
+      if (isScratchRevealed) return;
+      isScratchRevealed = true;
+      scratchCanvas.classList.add("is-revealed");
+      scratchPctEl.textContent = "TERBUKA ✓";
+      localStorage.setItem(STORAGE_KEYS.scratch, "revealed");
+      SoundEngine.playXpChime();
+      const rect = scratchStage.getBoundingClientRect();
+      spawnPixelBurst(x || rect.left + rect.width / 2, y || rect.top + rect.height / 2, ["#eab308", "#34c77b", "#fcf9f2", "#1f8a5b"], 24);
+      spawnXpLabel(rect.left + rect.width / 2, rect.top + 12, "SIDE QUEST!");
+      showToast("Blok Misteri terbuka! Side quest siap dijalankan!");
+    }
+
+    function initScratchCard() {
+      const saved = localStorage.getItem(STORAGE_KEYS.scratch);
+      isScratchRevealed = saved === "revealed";
+      if (isScratchRevealed) {
+        scratchCanvas.classList.add("is-revealed");
+        scratchPctEl.textContent = "TERBUKA ✓";
+      } else {
+        scratchCanvas.classList.remove("is-revealed");
+        scratchPctEl.textContent = "0% DIGOSOK";
+        drawCobblestoneCover();
+      }
+    }
+
+    scratchCanvas.addEventListener("pointerdown", (e) => {
+      isScratching = true;
+      scratchCanvas.setPointerCapture(e.pointerId);
+      scratchAt(e.clientX, e.clientY);
+    });
+    scratchCanvas.addEventListener("pointermove", (e) => {
+      if (!isScratching) return;
+      scratchAt(e.clientX, e.clientY);
+    });
+    scratchCanvas.addEventListener("pointerup", () => { isScratching = false; });
+    scratchCanvas.addEventListener("pointercancel", () => { isScratching = false; });
+
+    /* =========================================
+       MINI JUKEBOX VOICE NOTE (18s soft synth loop)
+    ========================================= */
+    const jukeboxBox = document.getElementById("jukeboxBox");
+    const playVoiceBtn = document.getElementById("playVoiceBtn");
+    const playIcon = document.getElementById("playIcon");
+    const voiceProgress = document.getElementById("voiceProgress");
+    const voiceTimer = document.getElementById("voiceTimer");
+    const voiceStatus = document.getElementById("voiceStatus");
+
+    const VOICE_DURATION = 18;
+    let voicePlaying = false;
+    let voiceElapsed = 0;
+    let voiceInterval = null;
+    let melodyIdx = 0;
+    const MELODY_NOTES = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 783.99, 1046.5, 880, 783.99, 659.25, 523.25];
+
+    function fmtSec(s) {
+      const m = Math.floor(s / 60);
+      const sec = Math.floor(s % 60);
+      return `${m}:${sec < 10 ? "0" : ""}${sec}`;
+    }
+
+    function stopVoicePlayer() {
+      voicePlaying = false;
+      clearInterval(voiceInterval);
+      jukeboxBox.classList.remove("is-playing");
+      voiceStatus.textContent = voiceElapsed >= VOICE_DURATION ? "SELESAI" : "DIJEDA";
+      playIcon.innerHTML = `<polygon points="2,1 11,6 2,11" fill="#fcf9f2"/>`;
+    }
+
+    playVoiceBtn.addEventListener("click", () => {
+      if (voicePlaying) {
+        stopVoicePlayer();
+        return;
+      }
+      if (voiceElapsed >= VOICE_DURATION) voiceElapsed = 0;
+      voicePlaying = true;
+      jukeboxBox.classList.add("is-playing");
+      voiceStatus.textContent = "MEMUTAR...";
+      playIcon.innerHTML = `<rect x="2" y="1" width="3" height="10" fill="#fcf9f2"/><rect x="7" y="1" width="3" height="10" fill="#fcf9f2"/>`;
+
+      // Play gentle note even if SFX toggle was off (direct user click on Play)
+      SoundEngine.ensureContext();
+
+      voiceInterval = setInterval(() => {
+        voiceElapsed += 0.25;
+        const pct = Math.min(100, (voiceElapsed / VOICE_DURATION) * 100);
+        voiceProgress.style.width = pct + "%";
+        voiceTimer.textContent = `${fmtSec(voiceElapsed)} / 0:18`;
+
+        if (Math.round(voiceElapsed * 4) % 2 === 0 && SoundEngine.ctx && SoundEngine.enabled) {
+          const note = MELODY_NOTES[melodyIdx % MELODY_NOTES.length];
+          SoundEngine.playPop(note, 0.18, "sine");
+          melodyIdx++;
+        }
+
+        if (voiceElapsed >= VOICE_DURATION) {
+          stopVoicePlayer();
+        }
+      }, 250);
+    });
+
+    /* =========================================
+       5-STAR REVIEW & P.S. BALASAN
+    ========================================= */
+    const starsRow = document.getElementById("starsRow");
+    const starLabel = document.getElementById("starLabel");
+    const psTextarea = document.getElementById("psTextarea");
+    const submitPsBtn = document.getElementById("submitPsBtn");
+    const savedSlip = document.getElementById("savedSlip");
+    const savedSlipRating = document.getElementById("savedSlipRating");
+    const savedSlipTime = document.getElementById("savedSlipTime");
+    const savedSlipMsg = document.getElementById("savedSlipMsg");
+
+    let currentRating = 5;
+
+    function renderStars() {
+      starsRow.innerHTML = "";
+      for (let i = 1; i <= 5; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "star-btn" + (i <= currentRating ? " is-active" : "");
+        btn.setAttribute("aria-label", `Beri ${i} bintang`);
+        btn.innerHTML = `
+          <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges">
+            <path d="M5 1h2v2h1v1h3v2H9v1H8v2h1v2H7v-1H5v1H3V9h1V7H3V6H1V4h3V3h1V1z"
+              fill="#d8d1c2" stroke="#2c2825" stroke-width="0.6"/>
+          </svg>
+        `;
+        btn.addEventListener("click", () => {
+          currentRating = i;
+          renderStars();
+          SoundEngine.playPop(440 + i * 70, 0.08, "triangle");
+        });
+        starsRow.appendChild(btn);
+      }
+      starLabel.textContent = STAR_LABELS[currentRating] || "PILIH BINTANG (1–5)";
+    }
+
+    function loadSavedReview() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEYS.review));
+        if (data && data.message) {
+          savedSlipRating.textContent = "★".repeat(data.rating) + ` ${data.rating}/5`;
+          savedSlipTime.textContent = data.time;
+          savedSlipMsg.textContent = `"${data.message}"`;
+          savedSlip.classList.add("is-visible");
+          currentRating = data.rating;
+          renderStars();
+        } else {
+          savedSlip.classList.remove("is-visible");
+        }
+      } catch {
+        savedSlip.classList.remove("is-visible");
+      }
+    }
+
+    submitPsBtn.addEventListener("click", () => {
+      const msg = psTextarea.value.trim();
+      if (!msg) {
+        showToast("Tulis dulu P.S. balasan singkatnya ya!");
+        psTextarea.focus();
+        return;
+      }
+      const payload = {
+        rating: currentRating,
+        message: msg,
+        time: formatNowTime()
+      };
+      localStorage.setItem(STORAGE_KEYS.review, JSON.stringify(payload));
+      loadSavedReview();
+      psTextarea.value = "";
+      SoundEngine.playXpChime();
+      const rect = submitPsBtn.getBoundingClientRect();
+      spawnPixelBurst(rect.left + rect.width / 2, rect.top, ["#eab308", "#34c77b", "#fcf9f2"], 16);
+      showToast("P.S. tersimpan & tercetak!");
+    });
+
+    /* =========================================
+       CRISP SVG BARCODE GENERATOR
+    ========================================= */
+    function renderBarcode() {
+      const svg = document.getElementById("barcodeSvg");
+      const pattern = "211412211231211321121411221312112411221312112213112";
+      let x = 8;
+      let bars = "";
+      for (let i = 0; i < pattern.length; i++) {
+        const w = parseInt(pattern[i], 10) * 1.4;
+        if (i % 2 === 0) {
+          bars += `<rect x="${x.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="46" fill="#2c2825" />`;
+        }
+        x += w + 1.1;
+      }
+      svg.setAttribute("viewBox", `0 0 ${Math.ceil(x + 8)} 46`);
+      svg.innerHTML = bars;
+    }
+
+    /* =========================================
+       CONTROLS: SFX, REPLAY PRINT, RESET
+    ========================================= */
+    const sfxToggle = document.getElementById("sfxToggle");
+    const sfxLabel = document.getElementById("sfxLabel");
+    sfxToggle.addEventListener("click", () => {
+      const on = SoundEngine.toggle();
+      sfxToggle.classList.toggle("is-on", on);
+      sfxToggle.setAttribute("aria-pressed", String(on));
+      sfxLabel.textContent = on ? "SFX: ON" : "SFX: OFF";
+    });
+
+    document.getElementById("replayPrintBtn").addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      runPrintAnimation();
+      showToast("Mencetak ulang struk QC...");
+    });
+
+    document.getElementById("resetAllBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEYS.coupons);
+      localStorage.removeItem(STORAGE_KEYS.scratch);
+      localStorage.removeItem(STORAGE_KEYS.review);
+      renderCoupons();
+      initScratchCard();
+      currentRating = 5;
+      renderStars();
+      loadSavedReview();
+      voiceElapsed = 0;
+      voiceProgress.style.width = "0%";
+      voiceTimer.textContent = "0:00 / 0:18";
+      stopVoicePlayer();
+      voiceStatus.textContent = "SIAP DIPUTAR";
+      SoundEngine.playPop(340, 0.1, "square");
+      showToast("Semua kupon, scratch card & P.S. sudah di-reset!");
+    });
+
+    /* Re-draw cobblestone cover on resize if not revealed yet */
+    window.addEventListener("resize", () => {
+      if (!isScratchRevealed) drawCobblestoneCover();
+    });
+
+    /* =========================================
+       BOOT ON LOAD
+    ========================================= */
+    window.addEventListener("load", () => {
+      renderBarcode();
+      renderCoupons();
+      renderStars();
+      loadSavedReview();
+      initScratchCard();
+      runPrintAnimation();
+    });
+  </script>
+<script src="toko.js"></script>
+</body>
+</html>128), v = new DataView(b.buffer);
   const t = (o, x) => [...x].forEach((c, i) => b[o + i] = c.charCodeAt(0));
   t(0, "RIFF"); v.setUint32(4, 36 + n, true); t(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
   v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); t(36, "data"); v.setUint32(40, n, true);
