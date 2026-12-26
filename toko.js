@@ -54,18 +54,22 @@ function ketik(el, teksnya) {
   }, 40));
 }
 
-let dipungut = 0, strip = null, topping = "", skorAdu = null;
-const P = {k:"#2a1a3e",r:"#ff3b3b",p:"#ff8fb3",s:"#ffd0aa",h:"#3b2216",b:"#2f6bff",y:"#ffd60a",w:"#fff",o:"#9b5cff",q:"#ff5fa8"};
+let dipungut = 0, strip = null, topping = "", skor = 0, skorAdu = null;
+const P = {k:"#2a1a3e",r:"#ff3b3b",p:"#ff8fb3",s:"#ffd0aa",h:"#3b2216",b:"#2f6bff",y:"#ffd60a",w:"#fff",o:"#c58bff",l:"#ffd1e6",l:"#d3b3ff",q:"#ff5fa8"};
 function sprite(rows) {
-  const c = document.createElement("canvas"); c.width = rows[0].length * 8; c.height = rows.length * 8;
-  const x = c.getContext("2d");
-  rows.forEach((r, j) => [...r].forEach((ch, i) => { if (P[ch]) { x.fillStyle = P[ch]; x.fillRect(i * 8, j * 8, 8, 8); } }));
+  const lebar = Math.max(...rows.map(r => r.length)), c = document.createElement("canvas");
+  c.width = (lebar + 2) * 8; c.height = (rows.length + 2) * 8;
+  const x = c.getContext("2d"), ada = (i, j) => P[(rows[j] || "")[i]];
+  for (let j = -1; j <= rows.length; j++) for (let i = -1; i <= lebar; i++) {
+    const w = ada(i, j) || ((ada(i - 1, j) || ada(i + 1, j) || ada(i, j - 1) || ada(i, j + 1)) && P.k);
+    if (w) { x.fillStyle = w; x.fillRect((i + 1) * 8, (j + 1) * 8, 8, 8); }
+  }
   return c;
 }
 const S = {
   mpui: sprite([".rr......rr.","rpprrrrrrppr",".rrrrrrrrrr.",".rkwrrrrkwr.",".rrrpppprrr.",".rrrpkkprrr.","..rrrppprr..","..rrrrrrrr..",".rrrppppprr.",".rr.rrrr.rr.","...rr..rr..."]),
-  fai: sprite(["...hhhhhh...","..hhhhhhhh..",".hhhhhhhhhh.",".hhhhsshhhh.",".hssssssssh.",".ssksssskss.","hhpssssssphh","hhsssksksshh","hh.sskkss.hh","h.bbbwwbbb.h",".sbbbbbbbbs.","..bbbbbbbb..","..kk....kk.."]),
-  caca: sprite(["....oooo....","..oooooooo..",".oooooooooo.",".oosssssyoo.",".osssssssso.",".osksssskso.",".opsssssspo.",".oosskkssoo.","..oooooooo..",".oooooooooo.",".sqqooooqqs.","..qqqqqqqq..","...kk..kk..."])
+  fai: sprite(["....hhhhhh....","..hhhhhhhhhh..",".hhhhhhhhhhhh.",".hhhsssshhshh.",".hssssssssssh.",".sskwsssskwss.",".sskksssskkss.",".sppsskksspps.","..ssssssssss..","....bbwwbb....","..sbbbbbbbbs..","....bbbbbb....","....kk..kk...."]),
+  caca: sprite([".....oooooo.....","...ooooooooow...","..ooooooooowyw..","..oosssssssswo..",".oossssssssssoo.",".osksssssssskso.",".osswksssswksso.",".osskksssskksso.",".osppssrrssppso.","..oossssssssoo..","..qqooooooooqq..",".qqqqooooooqqqq.",".qqwqqqyyqqqwqq.",".ssqqqqqqqqqqss.","...qlqqllqqlq...",".qqlqqlqqlqqlqq.",".....kk..kk....."])
 };
 const NAMA = { fai: "Fai", caca: "Caca", mpui: "Mpui" };
 const gambarSprite = (n, w) => `<span style="display:inline-block;text-align:center;font-size:12px"><b style="display:block;background:#fff;border:2px solid #2a1a3e;border-radius:10px;padding:0 6px;margin-bottom:4px">${NAMA[n]} ♥</b><img alt="${NAMA[n]}" width="${w}" style="image-rendering:pixelated" src="${S[n].toDataURL()}"></span>`;
@@ -100,7 +104,7 @@ function intro(mulaiBelanja) {
     d.innerHTML = `${dunia()}<div class="kartu"><h3>📜 Petunjuk</h3><p></p><button class="batu" hidden>Gas berangkat! 🚗</button></div>`;
     const b = d.querySelector("button");
     b.onclick = () => jalan(d, mulaiBelanja);
-    await ketik(d.querySelector("p"), "Pemain: Fai 👦🏻 dan Caca 👧🏻, ditemani Mpui si beruang merah 🧸\n\n1. Nyetir ke Neng’mart pakai ◀ ▶. Ambil hati, hindari mobil lain.\n2. Di toko, jalan pakai panah. Masukkan minimal 3 barang ke tas.\n3. Cari hati emas yang ngumpet.\n4. Wajib foto berdua di PHOTOBOOTH.\n5. Ngobrol sama Kasir Caca, bayar, lalu simpan struk dan Wrapped-nya.");
+    await ketik(d.querySelector("p"), "Pemain: Fai 👦🏻 dan Caca 👧🏻, ditemani Mpui si beruang merah 🧸\n\n1. Nyetir ke Neng’mart pakai ◀ ▶. Ambil hati, hindari mobil lain.\n2. Di toko, jalan pakai panah. Masukkan minimal 3 barang ke tas.\n3. Cari hati emas yang ngumpet.\n4. Wajib foto berdua di PHOTOBOOTH.\n5. Jawab 3 kuis Kasir Caca, bayar, lalu simpan struk dan Wrapped-nya.");
     b.hidden = false;
   };
 }
@@ -233,45 +237,57 @@ function editor(d, foto, beres) {
   dasar.width = 540; dasar.height = 960;
   let benda = [], aktif = null, geser = null;
   const tombol = (w, t, fn) => { const b = document.createElement("button"); b.textContent = t; b.onclick = () => { bunyi(660, 0.08); fn(); gambar(); }; d.querySelector(w).append(b); return b; };
+  let bingkaiWarna = "#ff8fb3", saring = null;
   function susun(filter) {
-    y.fillStyle = "#ff5fa8"; y.fillRect(0, 0, 540, 960);
-    for (let i = 0; i < 960; i += 40) { y.fillStyle = "#ffd60a"; y.fillRect(6, i, 16, 16); y.fillRect(518, i + 20, 16, 16); }
-    y.textAlign = "center"; y.font = "bold 46px Silkscreen, monospace"; y.lineWidth = 8; y.strokeStyle = "#2a1a3e"; y.fillStyle = "#ffd60a";
-    y.strokeText("NENG’MART", 270, 72); y.fillText("NENG’MART", 270, 72);
+    y.fillStyle = bingkaiWarna; y.fillRect(0, 0, 540, 960);
+    y.fillStyle = "rgba(255,255,255,.28)";
+    for (let i = 0; i < 540; i += 30) for (let j = 0; j < 960; j += 30) if ((i + j) % 60 === 0) y.fillRect(i, j, 30, 30);
+    for (let i = 0; i < 9; i++) { y.fillStyle = i % 2 ? "#fff" : "#ffd60a"; y.fillRect(i * 60, 0, 60, 24); y.beginPath(); y.arc(i * 60 + 30, 24, 30, 0, Math.PI); y.fill(); }
+    y.textAlign = "center"; y.lineJoin = "round"; y.font = "bold 46px Silkscreen, monospace"; y.lineWidth = 10; y.strokeStyle = "#2a1a3e"; y.fillStyle = "#ffd60a";
+    y.strokeText("NENG’MART", 270, 89); y.fillText("NENG’MART", 270, 89);
     foto.forEach((h, n) => {
-      y.fillStyle = "#fff"; y.fillRect(32, 100 + n * 384, 476, 366); y.drawImage(h, 40, 108 + n * 384, 460, 345);
+      y.fillStyle = "#2a1a3e"; y.fillRect(38, 106 + n * 384, 476, 366); y.fillStyle = "#fff"; y.fillRect(32, 100 + n * 384, 476, 366); y.drawImage(h, 40, 108 + n * 384, 460, 345);
       if (!filter) return;
       const im = y.getImageData(40, 108 + n * 384, 460, 345), a = im.data;
       for (let i = 0; i < a.length; i += 4) { const [r, gg, b] = filter(a[i], a[i + 1], a[i + 2]); a[i] = r; a[i + 1] = gg; a[i + 2] = b; }
       y.putImageData(im, 40, 108 + n * 384);
     });
-    y.fillStyle = "#fff"; y.font = "bold 34px Silkscreen, monospace"; y.fillText("Fai ♥ Caca", 270, 920);
+    [[14, 96], [430, 480]].forEach(([a, b]) => { y.fillStyle = "rgba(56,200,255,.85)"; y.save(); y.translate(a + 48, b + 12); y.rotate(a < 100 ? -0.6 : 0.5); y.fillRect(-52, -13, 104, 26); y.restore(); });
+    y.fillStyle = "#2a1a3e"; y.fillRect(70, 874, 400, 74); y.fillStyle = "#fff"; y.font = "bold 34px Silkscreen, monospace"; y.fillText("BUKTI KETEMU", 270, 912);
+    y.fillStyle = "#ffd60a"; y.font = "bold 17px Silkscreen, monospace"; y.fillText("PHOTOBOOTH • " + new Date().toLocaleDateString("id-ID"), 270, 938);
+    y.imageSmoothingEnabled = false;
+    y.drawImage(STIKER.mpui, 2, 872, 72, 67); y.drawImage(STIKER.bintang, 468, 890, 60, 52); y.drawImage(STIKER.hati, 482, 58, 44, 44); y.drawImage(STIKER.pita, 14, 56, 64, 40);
+    y.imageSmoothingEnabled = true;
   }
   function gambar(polos) {
     x.drawImage(dasar, 0, 0);
     benda.forEach(o => {
       x.imageSmoothingEnabled = false;
+      x.save(); x.translate(o.x, o.y); x.rotate(o.r || 0);
       if (o.teks) {
         x.font = `bold ${o.u * 0.4}px Silkscreen, monospace`; x.textAlign = "center"; x.textBaseline = "middle";
         o.w = x.measureText(o.teks).width; o.h = o.u * 0.5;
-        x.lineJoin = "round"; x.lineWidth = o.u * 0.1; x.strokeStyle = "#2a1a3e"; x.strokeText(o.teks, o.x, o.y); x.fillStyle = o.warna; x.fillText(o.teks, o.x, o.y);
-        x.textBaseline = "alphabetic";
-      } else { const t = STIKER[o.n]; o.w = o.u; o.h = o.u * t.height / t.width; x.drawImage(t, o.x - o.w / 2, o.y - o.h / 2, o.w, o.h); }
-      if (o === aktif && polos !== true) { x.setLineDash([10, 8]); x.lineWidth = 4; x.strokeStyle = "#fff"; x.strokeRect(o.x - o.w / 2 - 6, o.y - o.h / 2 - 6, o.w + 12, o.h + 12); x.setLineDash([]); }
+        x.lineJoin = "round"; x.lineWidth = o.u * 0.1; x.strokeStyle = "#2a1a3e"; x.strokeText(o.teks, 0, 0); x.fillStyle = o.warna; x.fillText(o.teks, 0, 0);
+      } else { const t = STIKER[o.n]; o.w = o.u; o.h = o.u * t.height / t.width; x.drawImage(t, -o.w / 2, -o.h / 2, o.w, o.h); }
+      if (o === aktif && polos !== true) { x.setLineDash([10, 8]); x.lineWidth = 4; x.strokeStyle = "#fff"; x.strokeRect(-o.w / 2 - 6, -o.h / 2 - 6, o.w + 12, o.h + 12); x.setLineDash([]); }
+      x.restore();
     });
   }
   const tambah = o => { aktif = { x: 270, y: 290 + (benda.length % 5) * 80, u: 110, ...o }; benda.push(aktif); };
   Object.keys(STIKER).forEach(n => tombol(".s", "", () => tambah({ n })).append(Object.assign(new Image(), { src: STIKER[n].toDataURL(), height: 26, alt: n })));
   const input = d.querySelector("input");
-  [["Teks kuning", "#ffd60a"], ["Teks pink", "#ff8fb3"], ["Teks putih", "#ffffff"]].forEach(([n, warna]) => tombol(".t", n, () => { tambah({ teks: input.value.trim() || "Fai ♥ Caca", warna, u: 120 }); input.blur(); }));
+  [["Teks kuning", "#ffd60a"], ["Teks pink", "#ff8fb3"], ["Teks putih", "#ffffff"]].forEach(([n, warna]) => tombol(".t", n, () => { tambah({ teks: input.value.trim() || "BUKTI KETEMU", warna, u: 120 }); input.blur(); }));
   tombol(".u", "Besarkan", () => { if (aktif) aktif.u *= 1.2; });
   tombol(".u", "Kecilkan", () => { if (aktif) aktif.u /= 1.2; });
+  tombol(".u", "↺ Miring", () => { if (aktif) aktif.r = (aktif.r || 0) - Math.PI / 12; });
+  tombol(".u", "Miring ↻", () => { if (aktif) aktif.r = (aktif.r || 0) + Math.PI / 12; });
   tombol(".u", "Hapus", () => { benda = benda.filter(o => o !== aktif); aktif = null; });
-  [["Asli", null], ["Permen", (r, g, b) => [r * 1.12 + 18, g, b * 1.1 + 16]], ["Senja", (r, g, b) => [r * 1.2 + 10, g, b * 0.75]], ["Hitam putih", (r, g, b) => { const v = r * 0.3 + g * 0.6 + b * 0.1 + 8; return [v, v, v]; }]].forEach(([n, fn]) => tombol(".f", n, () => susun(fn)));
+  [["Asli", null], ["Permen", (r, g, b) => [r * 1.12 + 18, g, b * 1.1 + 16]], ["Senja", (r, g, b) => [r * 1.2 + 10, g, b * 0.75]], ["Hitam putih", (r, g, b) => { const v = r * 0.3 + g * 0.6 + b * 0.1 + 8; return [v, v, v]; }]].forEach(([n, fn]) => tombol(".f", n, () => { saring = fn; susun(fn); }));
+  [["Pink", "#ff8fb3"], ["Langit", "#38c8ff"], ["Ungu", "#9b5cff"], ["Malam", "#2a1a5e"]].forEach(([n, w]) => tombol(".f", "Bingkai " + n, () => { bingkaiWarna = w; susun(saring); }));
   const titik = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * 540 / r.width, (e.clientY - r.top) * 960 / r.height]; };
   c.onpointerdown = e => {
     const [px, py] = titik(e);
-    aktif = [...benda].reverse().find(o => Math.abs(px - o.x) < o.w / 2 + 20 && Math.abs(py - o.y) < o.h / 2 + 20) || null;
+    aktif = [...benda].reverse().find(o => { const a = -(o.r || 0), dx = px - o.x, dy = py - o.y; return Math.abs(dx * Math.cos(a) - dy * Math.sin(a)) < o.w / 2 + 20 && Math.abs(dx * Math.sin(a) + dy * Math.cos(a)) < o.h / 2 + 20; }) || null;
     if (aktif) { geser = [px - aktif.x, py - aktif.y]; c.setPointerCapture(e.pointerId); }
     gambar();
   };
@@ -304,12 +320,12 @@ async function kartuStory(baris) {
   x.restore(); x.imageSmoothingEnabled = false;
   [["#ffd60a",troli.length,"barang dibawa"],["#ff8fb3",dipungut,"hati di jalan"],["#3ddc4f",kupon+"/4","kupon diklaim"],["#fffaf0",rahasia ? "KETEMU" : "NGUMPET","hati emas"]].forEach(([w,v,l],i) => { const b = 300 + i * 205; tile(w,600,b,400,180); text(String(v),800,b+95,68,P.k,360); text(l,800,b+145,28,P.k,360); });
   text("PENGHARGAAN HARI INI",540,1195,40,P.k);
-  [["#9b5cff","fai","Mulet Terganteng"],["#ff5fa8","caca","Kasir Tercantik"],["#ff9f1c","mpui","Manajer Ngemil"]].forEach(([w,n,l],i) => { const a = 80 + i * 315; tile(w,a,1220,290,240); x.drawImage(S[n],a+80,1240,130,140); text(l,a+145,1430,27,"#fff",260); });
+  [["#9b5cff","fai","Cowok Terganteng"],["#ff5fa8","caca","Kasir Tercantik"],["#ff9f1c","mpui","Manajer Ngemil"]].forEach(([w,n,l],i) => { const a = 80 + i * 315; tile(w,a,1220,290,240); x.drawImage(S[n],a+80,1240,130,140); text(l,a+145,1430,27,"#fff",260); });
   tile("#fffaf0",80,1490,920,330);
   x.fillStyle = "#e89a2c"; x.beginPath(); x.arc(200,1630,80,Math.PI,0); x.fill(); box("#a85d14",120,1630,160,22);
   [150,190,235].forEach((a,i) => box(i % 2 ? "#3ddc4f" : "#ffd60a",a,1590,18,18));
   text("Dibayar pakai " + bayarPakai,630,1555,34,P.k,680);
-  text("Martabak " + topping,630,1615,34,P.r,680);
+  text("Kuis tentang Caca: " + skor + "/3",630,1615,34,P.r,680);
   text(r ? "★".repeat(r.rating) + "☆".repeat(5 - r.rating) : "LOLOS UJI KANGEN",630,1680,44,P.r,680);
   text("“" + (r ? r.message : "Ketemu lagi, jangan cuma wacana").replace(/\s+/g, " ").slice(0, 70) + "”",630,1745,28,P.k,680);
   if (skorAdu) text("Adu: Fai " + skorAdu.fai + ", Caca " + skorAdu.caca,630,1795,28,"#9b5cff",680);
@@ -503,7 +519,10 @@ function mulai() {
   scene.background = new T.Color("#35c6ff");
   const cam = new T.PerspectiveCamera(60, 1, 0.1, 100);
   const ren = new T.WebGLRenderer();
-  ren.setPixelRatio(Math.min(devicePixelRatio, 2));
+  ren.setPixelRatio(0.6);
+  ren.domElement.style.imageRendering = "pixelated";
+  ren.shadowMap.enabled = true;
+  ren.shadowMap.type = T.BasicShadowMap;
   root.prepend(ren.domElement);
   const ukuran = () => {
     ren.setSize(innerWidth, innerHeight);
@@ -516,6 +535,9 @@ function mulai() {
   scene.add(new T.HemisphereLight(0xffffff, 0x8b6239, 0.95));
   const sun = new T.DirectionalLight(0xffffff, 0.35);
   sun.position.set(5, 10, 7);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(512, 512);
+  Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16 });
   scene.add(sun);
 
   const solid = [];
@@ -523,20 +545,24 @@ function mulai() {
   function box(w, h, d, c, x, y, z, parent = scene) {
     const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(c));
     m.position.set(x, y, z);
+    m.castShadow = h > 0.25; m.receiveShadow = true;
+    if (Math.max(w, h, d) > 0.3) m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry), new T.LineBasicMaterial({ color: "#2a1a3e" })));
     parent.add(m);
     return m;
   }
   function teks(isi, w, h, x, y, z, bg = "") {
     const c = document.createElement("canvas");
-    c.width = w * 128; c.height = h * 128;
+    const gambarKecil = !/[A-Za-z]/.test(isi);
+    c.width = gambarKecil ? 24 : w * 128; c.height = gambarKecil ? 24 : h * 128;
     const g = c.getContext("2d");
     if (bg) { g.fillStyle = bg; g.fillRect(0, 0, c.width, c.height); }
+    if (bg) { g.lineWidth = 14; g.strokeStyle = "#2a1a3e"; g.strokeRect(0, 0, c.width, c.height); g.strokeStyle = "#ffd60a"; g.lineWidth = 6; g.strokeRect(10, 10, c.width - 20, c.height - 20); }
     g.fillStyle = "#fff";
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.font = `bold ${c.height * 0.65}px Silkscreen, monospace`;
     g.fillText(isi, c.width / 2, c.height / 2, c.width * 0.95);
-    const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c) }));
+    const s = new T.Sprite(new T.SpriteMaterial({ map: Object.assign(new T.CanvasTexture(c), { magFilter: T.NearestFilter, minFilter: T.NearestFilter }), alphaTest: 0.4 }));
     s.scale.set(w, h, 1);
     s.position.set(x, y, z);
     scene.add(s);
@@ -550,7 +576,14 @@ function mulai() {
       box(2, 0.2, 2, (x + z) / 2 % 2 ? "#fff7b0" : "#ffb3d9", x + 1, -0.1, z + 1);
   // dinding: hanya terlihat dari dalam
   [[0, -12, 20, 0], [0, 12, 20, Math.PI], [-10, 0, 24, Math.PI / 2], [10, 0, 24, -Math.PI / 2]].forEach(([x, z, w, r]) => {
-    const p = new T.Mesh(new T.PlaneGeometry(w, 4), mat("#b58cff"));
+    const p = new T.Mesh(new T.PlaneGeometry(w, 4), new T.MeshLambertMaterial({ map: (() => {
+      const c = document.createElement("canvas"); c.width = c.height = 16;
+      const g = c.getContext("2d");
+      g.fillStyle = "#b58cff"; g.fillRect(0, 0, 16, 16); g.fillStyle = "#c6a4ff"; g.fillRect(0, 0, 8, 16);
+      g.fillStyle = "#ff8fb3"; [[2, 5, 1, 2], [3, 6, 2, 2], [5, 5, 1, 2], [4, 8, 1, 1]].forEach(r => g.fillRect(...r));
+      g.fillStyle = "#7a4bd1"; g.fillRect(0, 13, 16, 3);
+      const t = new T.CanvasTexture(c); t.magFilter = T.NearestFilter; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(w / 2, 2); return t;
+    })() }));
     p.position.set(x, 2, z);
     p.rotation.y = r;
     scene.add(p);
@@ -570,6 +603,8 @@ function mulai() {
   const items = BARANG.map(b => {
     const [, emoji, x, z] = b;
     if (z === -10) { box(1.8, 1.2, 1, "#ff9f1c", x, 0.6, z); halang(x, z, 1.8, 1); }
+    const alas = new T.Mesh(new T.CircleGeometry(0.45, 8), new T.MeshBasicMaterial({ color: "#2a1a3e", transparent: true, opacity: 0.3 }));
+    alas.rotation.x = -Math.PI / 2; alas.position.set(x, z === -10 ? 1.22 : 0.02, z); scene.add(alas);
     return { b, x, z, obj: teks(emoji, 1, 1, x, 2, z) };
   });
   const hati = { x: -8.8, z: -10.8, obj: teks("💛", 0.8, 0.8, -8.8, 0.8, -10.8) };
@@ -585,7 +620,10 @@ function mulai() {
       return p;
     });
     box(0.75, 0.8, 0.42, baju, 0, 1.1, 0, g);
-    [-0.5, 0.5].forEach(px => box(0.23, 0.75, 0.3, "#e8b48c", px, 1.1, 0, g));
+    [-0.5, 0.5].forEach(px => {
+      box(0.23, hijab ? 0.66 : 0.75, 0.3, hijab ? baju : "#e8b48c", px, hijab ? 1.15 : 1.1, 0, g);
+      if (hijab) { box(0.27, 0.07, 0.34, "#ffffff", px, 0.82, 0, g); box(0.18, 0.14, 0.22, "#f0c29c", px, 0.72, 0, g); }
+    });
     box(0.7, 0.65, 0.65, "#f0c29c", 0, 1.83, 0, g);
     box(0.76, 0.22, 0.72, rambut, 0, 2.22, 0, g);
     box(0.76, 0.6, 0.15, rambut, 0, 1.9, -0.36, g);
@@ -593,18 +631,26 @@ function mulai() {
     box(0.22, 0.06, 0.05, "#ff2e63", 0, 1.66, 0.34, g);
     [-0.24, 0.24].forEach(px => box(0.14, 0.09, 0.04, "#ff8fb3", px, 1.73, 0.34, g));
     if (hijab) {
-      box(0.86, 0.3, 0.82, "#9b5cff", 0, 2.24, -0.02, g);
-      [-0.4, 0.4].forEach(px => box(0.14, 0.75, 0.74, "#9b5cff", px, 1.79, 0, g));
-      box(0.86, 0.85, 0.16, "#9b5cff", 0, 1.78, -0.38, g);
-      box(0.9, 0.3, 0.72, "#9b5cff", 0, 1.39, 0.02, g);
-      box(0.14, 0.14, 0.05, "#ffd60a", 0.26, 2.2, 0.41, g);
+      box(0.86, 0.3, 0.82, "#c58bff", 0, 2.24, -0.02, g);
+      [-0.4, 0.4].forEach(px => box(0.14, 0.75, 0.74, "#c58bff", px, 1.79, 0, g));
+      box(0.86, 0.85, 0.16, "#c58bff", 0, 1.78, -0.38, g);
+      box(0.9, 0.3, 0.72, "#c58bff", 0, 1.39, 0.02, g);
+      box(0.92, 0.34, 0.6, baju, 0, 0.66, 0, g);
+      box(1.08, 0.3, 0.74, baju, 0, 0.36, 0, g);
+      box(1.12, 0.09, 0.78, "#ffffff", 0, 0.19, 0, g);
+      [-0.17, 0.17].forEach(px => {
+        box(0.16, 0.18, 0.03, "#2a1a3e", px, 1.87, 0.365, g);
+        box(0.06, 0.06, 0.02, "#ffffff", px + 0.03, 1.91, 0.39, g);
+        box(0.2, 0.04, 0.03, "#2a1a3e", px * 1.12, 1.98, 0.37, g);
+      });
+      [0.2, 0.38].forEach(px => box(0.16, 0.17, 0.08, "#ff2e63", px, 2.34, 0.41, g));
+      box(0.08, 0.08, 0.1, "#ffd60a", 0.29, 2.34, 0.43, g);
     } else {
-      box(0.8, 0.14, 0.2, rambut, 0.04, 2.14, 0.34, g);
-      box(0.6, 0.55, 0.16, rambut, 0, 1.45, -0.36, g);
-      [-0.36, 0.36].forEach(px => box(0.14, 0.4, 0.2, rambut, px, 1.5, -0.28, g));
-      box(0.4, 0.14, 0.4, rambut, 0.08, 2.38, 0.08, g);
+      box(0.72, 0.1, 0.14, rambut, 0, 2.17, 0.33, g);
+      box(0.3, 0.1, 0.3, rambut, 0.1, 2.3, 0.1, g);
     }
     g.position.set(x, 0, z);
+    g.scale.setScalar(1.12);
     scene.add(g);
     return { g, kaki };
   }
@@ -627,7 +673,7 @@ function mulai() {
   bingkai(-6, -11.9, 0, "Kita, 0 KM", ["fai", "caca"], "#ff8fb3");
   bingkai(6, -11.9, 0, "Mpui si Manajer", ["mpui"], "#38c8ff");
   bingkai(-9.9, -5, Math.PI / 2, "Janji Martabak", ["caca", "mpui"], "#3ddc4f");
-  bingkai(-9.9, 3, Math.PI / 2, "Mulet Ganteng", ["fai"], "#9b5cff");
+  bingkai(-9.9, 3, Math.PI / 2, "Fai Ganteng", ["fai"], "#9b5cff");
   bingkai(9.9, -5, -Math.PI / 2, "Caca Cantik", ["caca"], "#38c8ff");
   bingkai(9.9, 1, -Math.PI / 2, "Tim Liburan", ["fai", "mpui", "caca"], "#ff9f1c");
   for (let i = -9; i <= 9; i++) box(0.5, 0.5, 0.08, ["#ff2e63", "#ffe600", "#00c46a"][(i + 9) % 3], i, 3.5, -11.9).rotation.z = Math.PI / 4;
@@ -747,33 +793,19 @@ function mulai() {
       ketik(p, teksnya).then(siap);
       d.querySelector(".gelembung").onclick = () => { clearInterval(p._i); p.textContent = teksnya; siap(); };
     });
-    const masak = () => new Promise(ok => {
-      d.innerHTML = `<div class="gelembung mpui"><b>Mpui</b><p>Angkat martabaknya pas penanda ada di zona hijau!</p></div><div class="wajan"><i></i></div><div class="pilih"><button>Angkat!</button></div>`;
-      const jarum = d.querySelector("i"), mulaiMasak = performance.now();
-      let posisi = 0, jalanTerus = true;
-      (function gerak(t) { if (!jalanTerus) return; posisi = Math.abs(((t - mulaiMasak) / 900 % 2) - 1) * 100; jarum.style.left = posisi + "%"; requestAnimationFrame(gerak); })(mulaiMasak);
-      d.querySelector("button").onclick = () => { jalanTerus = false; const hasilnya = posisi > 38 && posisi < 62 ? "matang sempurna" : posisi < 38 ? "setengah matang" : "agak gosong"; bunyi(hasilnya === "matang sempurna" ? 1320 : 160, 0.3); ok(hasilnya); };
-    });
     (async () => {
-      await ucap("caca", "Halo, Kak. Belanjanya banyak banget. Buat siapa?", ["Buat kasirnya, kalau mau"]);
-      let jawab = await ucap("caca", "Kasirnya mau. Tapi jawab dulu: kamu kangen aku nggak?", ["Kangen banget", "Nggak"]);
-      if (jawab === "Nggak") {
-        await ucap("caca", "Maaf, jawaban itu tidak tersedia di toko ini.", ["Oke, coba lagi"]);
-        await ucap("caca", "Kamu kangen aku nggak?", ["Kangen", "Kangen banget"]);
+      await ucap("caca", "Di sini bayarnya pakai kuis. Tiga soal tentang aku.", ["Gas"]);
+      const soal = [["Makanan kesukaan aku?", "Martabak telur", "Seblak", "Bakso"], ["Es krim kesukaan aku?", "Vanilla Oreo", "Cokelat", "Stroberi"], ["Baju tidur aku gambarnya?", "Monkey", "Beruang", "Dinosaurus"]];
+      skor = 0; let komentar = "";
+      for (const [tanya, benar, ...lain] of soal) {
+        const jawab = await ucap("caca", komentar + tanya, [benar, ...lain].sort(() => Math.random() - 0.5));
+        const tepat = jawab === benar;
+        if (tepat) skor++;
+        bunyi(tepat ? 1320 : 160, 0.3);
+        komentar = tepat ? "Betul! " : "Salah, yang benar " + benar + ". ";
       }
-      await ucap("fai", "Kangen. Sampai hafal jalan ke sini, plus lampu merahnya.");
-      await ucap("caca", "Jawaban diterima. Mulet kamu hari ini juga lolos pemeriksaan.");
-      await ucap("fai", "Hijab kamu cantik. Boleh bayar pakai pujian?");
-      await ucap("caca", "Pujian masuk bonus. Tagihannya tetap ada.");
-      const cara = await ucap("caca", "Jadi mau bayar pakai apa?", ["Post foto kita di story", "Traktiran martabak telur"]);
-      bayarPakai = cara.includes("martabak") ? "martabak telur" : "post foto di story";
-      await ucap("mpui", "Sebelum pulang, isian martabak diundi. Keputusan manajer mutlak.", ["Putar gacha 🎰"]);
-      const isi = ["telur bebek", "daging dobel", "keju lumer", "super pedas", "daun bawang rimbun"][Math.random() * 5 | 0];
-      await ucap("mpui", "Dapat " + isi + ". Sekarang Fai yang masak.", ["Siap, Chef"]);
-      const matang = await masak();
-      topping = isi + ", " + matang;
-      await ucap("caca", matang === "matang sempurna" ? "Matang sempurna. Kamu resmi boleh masak lagi." : "Hasilnya " + matang + ". Tetap aku makan, demi kamu.");
-      await ucap("fai", "Siap, Bu Kasir. Struknya disimpan buat bukti.", ["Cetak struk"]);
+      bayarPakai = skor === 3 ? "kuis, hadiah martabak telur" : "kuis, hukuman post story";
+      await ucap("caca", komentar + "Skor " + skor + "/3. " + (skor === 3 ? "Hadiahnya: aku jajanin martabak telur." : "Hukumannya: post foto kita di story."), ["Cetak struk"]);
       d.remove(); selesai();
     })();
   }
