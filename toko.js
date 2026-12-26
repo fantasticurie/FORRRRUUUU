@@ -457,8 +457,61 @@ const info = () => $("t-info").textContent =
 const say = t => ketik($("t-msg"), t);
 info();
 
+// struk bergaya blok pixel, warnanya sama dengan mart
+function temaStruk() {
+  const t = document.createElement("style");
+  t.textContent = `
+html,body{background:#38c8ff!important}
+.meadow-decor::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(#3ddc4f 0 16px,#b8692e 16px)}
+.sfx-btn,.ctrl-btn{background:#ffd60a!important;border:3px solid #2a1a3e!important;box-shadow:inset 0 -4px 0 #e6a800,4px 4px 0 #2a1a3e!important;color:#2a1a3e!important;font-family:Silkscreen,monospace}
+.printer-body{background:#9b5cff;border:4px solid #2a1a3e;box-shadow:inset 0 5px 0 #c58bff,inset 0 -6px 0 #7a4bd1,6px 6px 0 #2a1a3e}
+.printer-brand,.printer-leds{color:#fff}
+.printer-wood-trim{border-color:#2a1a3e;background:repeating-linear-gradient(90deg,#ff5fa8 0 16px,#ffd60a 16px 32px)}
+.receipt-paper{border:4px solid #2a1a3e;border-bottom:0;box-shadow:8px 8px 0 #2a1a3e;color:#2a1a3e}
+.receipt-inner::before{content:"";display:block;height:22px;margin:-20px -18px 16px;border-bottom:4px solid #2a1a3e;background:repeating-linear-gradient(90deg,#ff5fa8 0 24px,#fff 24px 48px)}
+.store-title{font-size:26px;color:#ffd60a;text-shadow:2px 0 #2a1a3e,-2px 0 #2a1a3e,0 2px #2a1a3e,0 -2px #2a1a3e,0 5px #ff5fa8}
+.store-subtitle,.meta-key,.item-name,.section-title{color:#2a1a3e;font-weight:700}
+.meta-grid,.care-label,.jukebox-box,.review-box,.coupon-card,.scratch-wrap,.saved-slip,.route-badge{border:3px solid #2a1a3e!important;box-shadow:4px 4px 0 #2a1a3e!important;border-radius:0}
+.meta-grid{background:#fff3a8}.care-label{background:#d9f4ff}.jukebox-box{background:#ffd1e8}.review-box{background:#e6d4ff}
+.route-badge{background:#3ddc4f;color:#2a1a3e}
+.coupon-card{background:#d9ffdf}.coupon-card:nth-child(2n){background:#ffd1e8}
+.coupon-btn,.submit-ps-btn,.play-btn{background:#ff5fa8;border:3px solid #2a1a3e;box-shadow:inset 0 -4px 0 #d4006a,3px 3px 0 #2a1a3e}
+.scratch-wrap{background:#ffd60a}
+.pixel-divider{border-top:6px dotted #ff5fa8}
+.item-name{min-width:0;overflow-wrap:anywhere}`;
+  document.head.append(t);
+  const decor = document.querySelector(".meadow-decor");
+  if (decor) decor.innerHTML = dunia().replace(/<i class="bukit"[^>]*><\/i>/g, "");
+  const emblem = document.querySelector(".header-emblem");
+  if (emblem) emblem.innerHTML = gambarSprite("fai", 46) + gambarSprite("mpui", 46) + gambarSprite("caca", 46);
+  if (typeof initScratchCard !== "function") return;
+  // penutup gosok jadi blok warna-warni; tidak tergambar ulang saat layar HP cuma berubah tinggi
+  let lebarLama = 0;
+  window.drawCobblestoneCover = () => {
+    const w = scratchStage.clientWidth, h = scratchStage.clientHeight;
+    if (!w || w === lebarLama) return;
+    lebarLama = w;
+    scratchCanvas.width = w; scratchCanvas.height = h;
+    sCtx.setTransform(1, 0, 0, 1, 0, 0);
+    for (let y = 0; y < h; y += 18) for (let x = 0; x < w; x += 18) {
+      sCtx.fillStyle = ["#ff8fb3", "#c58bff", "#ff5fa8", "#9b5cff"][(x / 18 + y / 18 * 3) % 4];
+      sCtx.fillRect(x, y, 18, 18);
+      sCtx.fillStyle = "rgba(255,255,255,.4)"; sCtx.fillRect(x + 2, y + 2, 12, 3);
+    }
+    sCtx.fillStyle = "#2a1a3e"; sCtx.fillRect(w / 2 - 92, h / 2 - 20, 184, 40);
+    sCtx.fillStyle = "#ffd60a"; sCtx.font = "bold 14px Silkscreen, monospace"; sCtx.textAlign = "center"; sCtx.textBaseline = "middle";
+    sCtx.fillText("GOSOK DI SINI!", w / 2, h / 2);
+  };
+  initScratchCard();
+}
+
 function selesai() {
   const list = document.querySelector(".items-list");
+  if (!list) {
+    root.remove(); document.body.style.overflow = "";
+    document.body.insertAdjacentHTML("afterbegin", "<p style='padding:20px;font-weight:700'>Struknya nggak ketemu. Pastikan index.html yang dipakai adalah halaman struk asli.</p>");
+    return;
+  }
   const last = list.lastElementChild;
   const baris = troli.map(b => "1x " + b[0] + " " + b[1]);
   if (rahasia) baris.push("1x Hati Emas (cuma buat kamu) 💛");
@@ -489,6 +542,7 @@ function selesai() {
   const sfx = document.getElementById("sfxToggle");
   if (sfx && sfx.getAttribute("aria-pressed") !== "true") sfx.click();
   gantiNama();
+  temaStruk();
   runPrintAnimation();
   hujan();
 }
