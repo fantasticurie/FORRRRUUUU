@@ -600,6 +600,3 @@ function mulai() {
   requestAnimationFrame(loop);
 }
 })();
-
-}
-})();
