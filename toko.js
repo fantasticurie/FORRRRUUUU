@@ -181,7 +181,7 @@ function buatLatar() {
   const { cam, ren, scene, box, pohon, rumah, muka } = studio(540, 960, 55);
   for (let x = -12; x <= 12; x += 2) for (let z = -16; z <= 10; z += 2) box(2, 1, 2, (x + z) % 4 ? "#3ddc4f" : "#32c945", x, -0.5, z);
   for (let z = -2; z <= 10; z += 2) box(2.4, 0.1, 1.9, z % 4 ? "#fff7b0" : "#ffb3d9", 0, 0.02, z);
-  rumah(0, -7, "#ff8fb3", "CHACA’S MART"); rumah(-5, -10, "#ffd60a", "KOPI"); rumah(5, -10, "#2f9be8", "ROTI");
+  rumah(-5, -10, "#ffd60a", "KOPI"); rumah(5, -10, "#2f9be8", "ROTI");
   [[-4.5, -3, "#ff8fb3"], [4.5, -3, "#00c46a"], [-5, 4, "#00c46a"], [5, 4, "#ff8fb3"]].forEach(([x, z, c]) => pohon(x, z, c));
   for (let i = 0; i < 24; i++) box(0.25, 0.3, 0.25, ["#ff5fa8", "#ffd60a", "#ffffff"][i % 3], (i % 2 ? 1 : -1) * (1.8 + i % 5 * 0.6), 0.15, -4 + i * 0.5);
   [[-6, 11], [1, 13], [7, 10]].forEach(([x, y]) => { box(3, 0.8, 1, "#ffffff", x, y, -14); box(1.6, 0.8, 1, "#ffffff", x + 0.3, y + 0.7, -14); muka(scene, x + 0.2, y + 0.1, -13.45, 1.1); });
@@ -197,14 +197,14 @@ function buatLatar() {
 #t-intro .pohon,#t-intro .bukit,#t-intro .awan,#t-intro .blok,.pemandangan .pohon,#latar .awan,#latar .tanah{display:none}
 #adu p{background:#fffaf0;border:3px solid #2a1a3e;box-shadow:4px 4px 0 #2a1a3e;padding:8px}`;
   gaya.textContent += `
-#t-intro{gap:14px;background:linear-gradient(rgba(255,240,250,.62),rgba(255,240,250,.62)),url(${LATAR.toDataURL()}) center 55%/cover!important}
-#obrol,#izin{background:linear-gradient(rgba(42,26,62,.68),rgba(42,26,62,.68)),url(${LATAR.toDataURL()}) center 55%/cover!important}
+#t-intro{gap:14px;background:url(${LATAR.toDataURL()}) center 55%/cover!important}
+#obrol,#izin{background:url(${LATAR.toDataURL()}) center 55%/cover!important}
 #toko .judul{font-size:clamp(34px,10vw,66px)}
 #toko .splash{color:#2a1a3e;background:#ffd60a;border:3px solid #2a1a3e;box-shadow:4px 4px 0 #2a1a3e;padding:4px 12px;text-shadow:none;font-size:14px}
-#toko .teman,#toko .muka{background:#fffaf0;border:4px solid #2a1a3e;box-shadow:inset 0 -18px 0 #ffc2dc,8px 8px 0 #2a1a3e;padding:14px 12px 16px;width:min(360px,94%);flex-shrink:0}
+#toko .teman,#toko .muka{background:#fffaf0;border:4px solid #2a1a3e;box-shadow:inset 0 -18px 0 #3ddc4f,8px 8px 0 #2a1a3e;border-top:18px solid #ff5fa8;padding:14px 12px 24px;width:min(360px,94%);flex-shrink:0}
 #toko .teman{display:flex;justify-content:space-around;align-items:flex-end}
 .teman img,.muka img,.pemandangan img{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 0 rgba(42,26,62,.45))}
-#toko .muka>div{opacity:1;filter:grayscale(.75) brightness(.85);transform:scale(.82)}
+#toko .muka>div{opacity:1;transform:scale(.86)}
 #toko .muka>.bicara{filter:none;transform:scale(1.14) translateY(-6px);background:radial-gradient(circle,#fff3a8 45%,transparent 70%)}
 #toko .gelembung{font-size:15px;box-shadow:inset 0 0 0 4px #ffc2dc,8px 8px 0 rgba(0,0,0,.45)}
 #toko #t-msg,#toko #t-info{background:#fffaf0;box-shadow:inset 0 0 0 4px #ffc2dc,0 0 0 3px #fff,8px 8px 0 rgba(42,26,62,.5);font-size:12px}
@@ -242,7 +242,7 @@ function jalan(d, selesaiJalan) {
   const saya = mobil("#ff3b3b");
   box(0.6, 0.45, 0.5, "#e8203a", 0, 1.65, 0.1, saya); [-0.22, 0.22].forEach(x => box(0.18, 0.18, 0.15, "#e8203a", x, 1.95, 0.1, saya));
   [[1.55, "#ffffff", 0.06], [1.3, "#ffd60a", 0.07]].forEach(([r, w, y]) => {
-    const m = new T.Mesh(new T.CircleGeometry(r, 24), new T.MeshBasicMaterial({ color: w }));
+    const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshBasicMaterial({ color: w }));
     m.rotation.x = -Math.PI / 2; m.position.y = y; saya.add(m);
   });
   const lampu = grup(3.4, -6); box(0.2, 2.4, 0.2, "#2a1a3e", 0, 1.2, 0, lampu); const merah = box(0.7, 0.7, 0.4, "#ff3b3b", 0, 2.7, 0, lampu);
@@ -864,13 +864,13 @@ function mulai() {
   // lantai kotak-kotak
   for (let x = -10; x < 10; x += 2)
     for (let z = -12; z < 12; z += 2)
-      box(2, 0.2, 2, (x + z) / 2 % 2 ? "#fffbe6" : "#ffe3f0", x + 1, -0.1, z + 1);
+      box(2, 0.2, 2, (x + z) / 2 % 2 ? "#fff7b0" : "#ffb3d9", x + 1, -0.1, z + 1);
   // dinding: hanya terlihat dari dalam
   [[0, -12, 20, 0], [0, 12, 20, Math.PI], [-10, 0, 24, Math.PI / 2], [10, 0, 24, -Math.PI / 2]].forEach(([x, z, w, r]) => {
     const p = new T.Mesh(new T.PlaneGeometry(w, 4), new T.MeshLambertMaterial({ map: (() => {
       const c = document.createElement("canvas"); c.width = c.height = 16;
       const g = c.getContext("2d");
-      g.fillStyle = "#d3eeff"; g.fillRect(0, 0, 16, 16); g.fillStyle = "#e2f4ff"; g.fillRect(0, 0, 8, 16);
+      g.fillStyle = "#8fd3ff"; g.fillRect(0, 0, 16, 16); g.fillStyle = "#a6dcff"; g.fillRect(0, 0, 8, 16);
       g.fillStyle = "#ff8fb3"; [[2, 5, 1, 2], [3, 6, 2, 2], [5, 5, 1, 2], [4, 8, 1, 1]].forEach(r => g.fillRect(...r));
       g.fillStyle = "#1f6fb2"; g.fillRect(0, 13, 16, 3);
       const t = new T.CanvasTexture(c); t.magFilter = T.NearestFilter; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(w / 2, 2); return t;
@@ -1233,3 +1233,17 @@ function mulai() {
   requestAnimationFrame(loop);
 }
 })();
+
+/* sampul lucu: tiap karakter punya gelembung sendiri */
+document.head.insertAdjacentHTML("beforeend", `<style>
+#toko #t-intro{touch-action:pan-y;gap:14px;justify-content:safe center;padding:14px 0}
+#toko #t-intro .teman{display:flex;justify-content:space-around;align-items:flex-end;gap:8px;flex-shrink:0;position:relative;width:min(370px,92vw);margin-top:14px;padding:30px 12px 26px;border:5px solid #2a1a3e;box-shadow:inset 0 0 0 5px #fff,8px 8px 0 rgba(42,26,62,.55);background:linear-gradient(transparent 0 78%,#3ddc4f 78% 87%,#b8692e 87%),radial-gradient(#fff 3px,transparent 4px) 0 0/28px 28px,#ffd1e8}
+#toko #t-intro .teman::before{content:"Ayo belanja bareng! 💕";position:absolute;top:-19px;left:50%;translate:-50% 0;white-space:nowrap;background:#ffd60a;border:4px solid #2a1a3e;box-shadow:4px 4px 0 #2a1a3e;padding:4px 12px;font-size:13px}
+#toko #t-intro .teman>span{flex:1;min-width:0;padding:8px 2px;border:4px solid #2a1a3e;border-radius:22px;background:#d9f4ff;box-shadow:4px 4px 0 rgba(42,26,62,.45);animation:lompat 1s ease-in-out infinite alternate}
+#toko #t-intro .teman>span:nth-child(2){background:#fff3a8;animation-delay:-.35s}
+#toko #t-intro .teman>span:nth-child(3){background:#ffe3f0;animation-delay:-.7s}
+#toko #t-intro .teman b{border:0!important;background:transparent!important}
+#toko #t-intro .teman img{max-width:80%;height:auto}
+#toko #t-intro .splash{color:#2a1a3e;background:#fff;border:3px solid #2a1a3e;border-radius:16px;box-shadow:4px 4px 0 #ff5fa8;padding:5px 14px;text-shadow:none;font-size:14px}
+@keyframes lompat{to{transform:translateY(-8px)}}
+</style>`);
