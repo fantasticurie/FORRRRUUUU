@@ -196,6 +196,20 @@ function buatLatar() {
 #t-intro,#obrol,#izin,#adu,#chat,#latar,.pemandangan{background:url(${LATAR.toDataURL()}) center 55%/cover!important}
 #t-intro .pohon,#t-intro .bukit,#t-intro .awan,#t-intro .blok,.pemandangan .pohon,#latar .awan,#latar .tanah{display:none}
 #adu p{background:#fffaf0;border:3px solid #2a1a3e;box-shadow:4px 4px 0 #2a1a3e;padding:8px}`;
+  gaya.textContent += `
+#t-intro{gap:14px;background:linear-gradient(rgba(255,240,250,.62),rgba(255,240,250,.62)),url(${LATAR.toDataURL()}) center 55%/cover!important}
+#obrol,#izin{background:linear-gradient(rgba(42,26,62,.68),rgba(42,26,62,.68)),url(${LATAR.toDataURL()}) center 55%/cover!important}
+#toko .judul{font-size:clamp(34px,10vw,66px)}
+#toko .splash{color:#2a1a3e;background:#ffd60a;border:3px solid #2a1a3e;box-shadow:4px 4px 0 #2a1a3e;padding:4px 12px;text-shadow:none;font-size:14px}
+#toko .teman,#toko .muka{background:#fffaf0;border:4px solid #2a1a3e;box-shadow:inset 0 -18px 0 #ffc2dc,8px 8px 0 #2a1a3e;padding:14px 12px 16px;width:min(360px,94%);flex-shrink:0}
+#toko .teman{display:flex;justify-content:space-around;align-items:flex-end}
+.teman img,.muka img,.pemandangan img{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 6px 0 rgba(42,26,62,.45))}
+#toko .muka>div{opacity:1;filter:grayscale(.75) brightness(.85);transform:scale(.82)}
+#toko .muka>.bicara{filter:none;transform:scale(1.14) translateY(-6px);background:radial-gradient(circle,#fff3a8 45%,transparent 70%)}
+#toko .gelembung{font-size:15px;box-shadow:inset 0 0 0 4px #ffc2dc,8px 8px 0 rgba(0,0,0,.45)}
+#toko #t-msg,#toko #t-info{background:#fffaf0;box-shadow:inset 0 0 0 4px #ffc2dc,0 0 0 3px #fff,8px 8px 0 rgba(42,26,62,.5);font-size:12px}
+.pemandangan>span,.pemandangan>b{position:relative;z-index:2}
+.pemandangan .pohon{opacity:.55}`;
   document.head.append(gaya);
 }
 
@@ -227,6 +241,10 @@ function jalan(d, selesaiJalan) {
   };
   const saya = mobil("#ff3b3b");
   box(0.6, 0.45, 0.5, "#e8203a", 0, 1.65, 0.1, saya); [-0.22, 0.22].forEach(x => box(0.18, 0.18, 0.15, "#e8203a", x, 1.95, 0.1, saya));
+  [[1.55, "#ffffff", 0.06], [1.3, "#ffd60a", 0.07]].forEach(([r, w, y]) => {
+    const m = new T.Mesh(new T.CircleGeometry(r, 24), new T.MeshBasicMaterial({ color: w }));
+    m.rotation.x = -Math.PI / 2; m.position.y = y; saya.add(m);
+  });
   const lampu = grup(3.4, -6); box(0.2, 2.4, 0.2, "#2a1a3e", 0, 1.2, 0, lampu); const merah = box(0.7, 0.7, 0.4, "#ff3b3b", 0, 2.7, 0, lampu);
   const wujud = new Map();
   cam.position.set(0, 6.5, 7); cam.lookAt(0, 0, -5);
@@ -846,13 +864,13 @@ function mulai() {
   // lantai kotak-kotak
   for (let x = -10; x < 10; x += 2)
     for (let z = -12; z < 12; z += 2)
-      box(2, 0.2, 2, (x + z) / 2 % 2 ? "#fff7b0" : "#ffb3d9", x + 1, -0.1, z + 1);
+      box(2, 0.2, 2, (x + z) / 2 % 2 ? "#fffbe6" : "#ffe3f0", x + 1, -0.1, z + 1);
   // dinding: hanya terlihat dari dalam
   [[0, -12, 20, 0], [0, 12, 20, Math.PI], [-10, 0, 24, Math.PI / 2], [10, 0, 24, -Math.PI / 2]].forEach(([x, z, w, r]) => {
     const p = new T.Mesh(new T.PlaneGeometry(w, 4), new T.MeshLambertMaterial({ map: (() => {
       const c = document.createElement("canvas"); c.width = c.height = 16;
       const g = c.getContext("2d");
-      g.fillStyle = "#8fd3ff"; g.fillRect(0, 0, 16, 16); g.fillStyle = "#a6dcff"; g.fillRect(0, 0, 8, 16);
+      g.fillStyle = "#d3eeff"; g.fillRect(0, 0, 16, 16); g.fillStyle = "#e2f4ff"; g.fillRect(0, 0, 8, 16);
       g.fillStyle = "#ff8fb3"; [[2, 5, 1, 2], [3, 6, 2, 2], [5, 5, 1, 2], [4, 8, 1, 1]].forEach(r => g.fillRect(...r));
       g.fillStyle = "#1f6fb2"; g.fillRect(0, 13, 16, 3);
       const t = new T.CanvasTexture(c); t.magFilter = T.NearestFilter; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(w / 2, 2); return t;
@@ -929,6 +947,11 @@ function mulai() {
   }
   const aku = orang("#2f7bff", "#3b3b55", "#2c2825", 0, 8);
   orang("#ff5fa8", "#d4006a", "#4a2c17", 6.5, 5.7, true);
+  const sorot = (induk, y, r) => [[r + 0.18, "#2a1a3e", 0], [r, "#ffd60a", 0.01]].forEach(([u, w, t]) => {
+    const m = new T.Mesh(new T.CircleGeometry(u, 20), new T.MeshBasicMaterial({ color: w }));
+    m.rotation.x = -Math.PI / 2; m.position.y = y + t; induk.add(m);
+  });
+  sorot(aku.g, 0.03, 0.75);
   aku.g.add(teks("Fai ♥", 1.6, 0.4, 0, 2.85, 0, "#2f7bff"));
 
   function bingkai(x, z, r, judul, siapa, warna) {
