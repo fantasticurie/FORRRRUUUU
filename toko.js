@@ -505,6 +505,38 @@ html,body{background:#38c8ff!important}
   initScratchCard();
 }
 
+// voice note asli: taruh voicenote.mp3 atau voicenote.m4a di samping index.html
+function pasangVoiceNote() {
+  const box = document.getElementById("jukeboxBox"), btn = document.getElementById("playVoiceBtn");
+  if (!box || !btn) return;
+  const isi = id => document.getElementById(id);
+  const menit = d => Math.floor(d / 60) + ":" + String(Math.floor(d % 60)).padStart(2, "0");
+  let audio = null;
+  const tampil = () => {
+    const total = isFinite(audio.duration) ? audio.duration : 0;
+    isi("voiceTimer").textContent = menit(audio.currentTime) + " / " + menit(total);
+    isi("voiceProgress").style.width = (total ? audio.currentTime / total * 100 : 0) + "%";
+    box.classList.toggle("is-playing", !audio.paused);
+    isi("voiceStatus").textContent = audio.ended ? "SELESAI" : audio.paused ? "DIJEDA" : "MEMUTAR...";
+    isi("playIcon").innerHTML = audio.paused ? '<polygon points="2,1 11,6 2,11" fill="#fcf9f2"/>' : '<rect x="2" y="1" width="3" height="10" fill="#fcf9f2"/><rect x="7" y="1" width="3" height="10" fill="#fcf9f2"/>';
+  };
+  (async () => {
+    for (const nama of ["voicenote.mp3", "voicenote.m4a"]) {
+      const ada = await fetch(nama, { method: "HEAD" }).then(r => r.ok).catch(() => false);
+      if (!ada) continue;
+      audio = new Audio(nama);
+      ["play", "pause", "ended", "timeupdate", "loadedmetadata"].forEach(n => audio.addEventListener(n, tampil));
+      return;
+    }
+  })();
+  // kalau ada rekaman, tombol play memutar rekaman, bukan nada contoh
+  box.addEventListener("click", e => {
+    if (!audio || !btn.contains(e.target)) return;
+    e.stopPropagation();
+    if (audio.paused) audio.play(); else audio.pause();
+  }, true);
+}
+
 function selesai() {
   const list = document.querySelector(".items-list");
   if (!list) {
@@ -543,6 +575,7 @@ function selesai() {
   if (sfx && sfx.getAttribute("aria-pressed") !== "true") sfx.click();
   gantiNama();
   temaStruk();
+  pasangVoiceNote();
   runPrintAnimation();
   hujan();
 }
