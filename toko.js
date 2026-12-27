@@ -73,7 +73,11 @@ const S = {
 };
 const NAMA = { fai: "Fai", caca: "Chaca", mpui: "Mpui" };
 const gambarSprite = (n, w) => `<span style="display:inline-block;text-align:center;font-size:12px"><b style="display:block;background:#fff;border:2px solid #2a1a3e;border-radius:10px;padding:0 6px;margin-bottom:4px">${NAMA[n]} ♥</b><img alt="${NAMA[n]}" width="${w}" style="image-rendering:pixelated" src="${S[n].toDataURL()}"></span>`;
-const dunia = () => [0,1,2].map(i => `<i class="awan" style="top:${6+i*17}%;animation-duration:${14+i*6}s;animation-delay:-${i*7}s"></i>`).join("") + [8,76,86].map((l,i) => `<i class="blok" style="left:${l}%;top:${[18,12,58][i]}%">★</i>`).join("") + `<i class="bukit" style="left:-60px"></i><i class="bukit" style="right:-70px"></i>`;
+const kotakSvg = (w, x, y, a, b, c = "") => `<rect class="${c}" fill="${w}" x="${x}" y="${y}" width="${a}" height="${b}"/>`;
+const pohon = (pos, w, daun) => `<svg class="pohon" style="${pos}" width="${w}" viewBox="0 0 12 16">${kotakSvg("#8a4b25",5,9,2,7)}${kotakSvg(daun,2,2,8,8)}${kotakSvg(daun,0,4,12,4)}${kotakSvg(daun,4,0,4,2)}${kotakSvg("#ff5fa8",3,4,1,1)}${kotakSvg("#ffd60a",8,6,1,1)}</svg>`;
+const burung = (top, tunda, w) => `<svg class="burung" style="top:${top}%;animation-delay:-${tunda}s" width="34" viewBox="0 0 10 8" overflow="visible">${kotakSvg(w,2,3,5,4)}${kotakSvg(w,6,1,3,3)}${kotakSvg("#2a1a3e",7,2,1,1)}${kotakSvg("#ff9f1c",9,3,1,1)}${kotakSvg("#fff",3,4,3,2,"sayap")}</svg>`;
+const rame = () => pohon("left:2%", 70, "#00c46a") + pohon("left:20%", 44, "#ff8fb3") + pohon("right:3%", 76, "#ff8fb3") + pohon("right:23%", 46, "#00c46a") + burung(10, 0, "#ff5fa8") + burung(30, 3, "#c58bff") + burung(16, 6, "#ffd60a");
+const dunia = () => rame() + [0,1,2].map(i => `<i class="awan" style="top:${6+i*17}%;animation-duration:${14+i*6}s;animation-delay:-${i*7}s"></i>`).join("") + [8,76,86].map((l,i) => `<i class="blok" style="left:${l}%;top:${[18,12,58][i]}%">★</i>`).join("") + `<i class="bukit" style="left:-60px"></i><i class="bukit" style="right:-70px"></i>`;
 function gantiNama() {
   const w = document.createTreeWalker(document.body, 4); let n;
   while ((n = w.nextNode())) if (!n.parentNode.closest("script,style")) n.nodeValue = n.nodeValue.replace(/Fairuz( Azri)?/gi, "Fai").replace(/Tasya/gi, "Chaca").replace(/TOKO TEMU( • LAB QC)?/gi, "CHACA’S MART");
@@ -385,6 +389,12 @@ css.textContent = `
 #t-tanya::after{content:"";position:absolute;bottom:-26px;left:60%;border:12px solid transparent;border-top-color:#2c2825}
 #toko #t-go{padding:12px 18px;background:#34c77b;margin-top:8px}`;
 css.textContent += `
+body.lagi-main .page-wrap,body.lagi-main .sfx-bar,body.lagi-main .meadow-decor{visibility:hidden}
+.pohon,.burung{position:absolute;z-index:-1;shape-rendering:crispEdges}
+.pohon{bottom:23%}
+.burung{left:-60px;animation:terbang 9s linear infinite}
+.burung .sayap{animation:kepak .3s steps(2) infinite}
+@keyframes kepak{50%{transform:translateY(5px)}}
 #toko #t-tanya{height:auto;max-height:76%;overflow:auto;top:12%;border-radius:32px}
 #toko #t-tanya p{min-height:3.2em}
 .awan,.blok,.bukit{position:absolute;z-index:-1;font-style:normal}
@@ -461,6 +471,7 @@ root.innerHTML = `
 </div>`;
 document.body.append(root);
 document.body.style.overflow = "hidden";
+document.body.classList.add("lagi-main");
 const $ = id => document.getElementById(id);
 const info = () => $("t-info").textContent =
   `🛍️ ${troli.length} barang ${troli.map(b => b[1]).join("")}${rahasia ? "💛" : ""} | ${troli.length < MIN ? "ambil " + (MIN - troli.length) + " lagi" : (strip ? "ke KASIR yuk!" : "foto dulu di PHOTOBOOTH 📸")}${penunjuk}`;
@@ -472,8 +483,6 @@ info();
 function temaStruk() {
   const t = document.createElement("style");
   t.textContent = `
-html,body{background:#38c8ff!important}
-.meadow-decor::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(#3ddc4f 0 16px,#b8692e 16px)}
 .sfx-btn,.ctrl-btn{background:#ffd60a!important;border:3px solid #2a1a3e!important;box-shadow:inset 0 -4px 0 #e6a800,4px 4px 0 #2a1a3e!important;color:#2a1a3e!important;font-family:Silkscreen,monospace}
 .printer-body{background:#9b5cff;border:4px solid #2a1a3e;box-shadow:inset 0 5px 0 #c58bff,inset 0 -6px 0 #7a4bd1,6px 6px 0 #2a1a3e}
 .printer-brand,.printer-leds{color:#fff}
@@ -492,7 +501,8 @@ html,body{background:#38c8ff!important}
 .item-name{min-width:0;overflow-wrap:anywhere}
 body,.receipt-paper,button,textarea{font-family:Silkscreen,monospace!important}
 .item-row,.care-item,.coupon-desc,.reward-text,.ps-textarea{font-family:"JetBrains Mono",monospace!important}
-body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' shape-rendering='crispEdges'%3E%3Cpath fill='%23ff8fb3' d='M8 8h6v4h4V8h6v8h-4v4h-4v4h-4v-4h-4v-4H4V8z'/%3E%3Cpath fill='%23fff' d='M42 38h8v8h8v8h-8v8h-8v-8h-8v-8h8z'/%3E%3Cpath fill='%23ffd60a' d='M42 46h8v8h-8z'/%3E%3C/svg%3E")!important}`;
+html,body{background:#ffd9ea!important}
+.meadow-decor{display:none}`;
   document.head.append(t);
   const decor = document.querySelector(".meadow-decor");
   if (decor) decor.innerHTML = dunia().replace(/<i class="bukit"[^>]*><\/i>/g, "");
@@ -573,6 +583,7 @@ function selesai() {
   const prev = document.querySelector(".preview-controls");
   if (prev) prev.innerHTML = `<button class="ctrl-btn" onclick="location.reload()">Belanja lagi</button>`;
   root.remove();
+  document.body.classList.remove("lagi-main");
   document.body.style.overflow = "";
   scrollTo(0, 0);
   const gaya = document.createElement("style");
@@ -603,7 +614,7 @@ function selesai() {
 function hujan() {
   for (let i = 0; i < 45; i++) {
     const e = document.createElement("span");
-    e.textContent = ["💖", "💗", "🌸", "🧸", "✨"][i % 5];
+    e.textContent = ["💖", "💗", "🧸", "✨"][i % 5];
     e.style.cssText = `position:fixed;top:-40px;left:${Math.random() * 95}vw;font-size:${16 + Math.random() * 18}px;pointer-events:none;z-index:600`;
     document.body.append(e);
     e.animate([{ transform: "none" }, { transform: `translateY(${innerHeight + 80}px) rotate(${Math.random() * 360}deg)` }],
@@ -879,22 +890,59 @@ function mulai() {
       const giliran = n => {
         p.textContent = "Giliran " + NAMA[n] + ". Geser jari: tangkap martabak, hindari alarm. Yang kalah traktir.";
         tombol("Mulai " + NAMA[n], () => {
-          const awal = performance.now(); let benda = [], jeda = 0, lalu = awal; skor[n] = 0;
+          const awal = performance.now(); let benda = [], pop = [], jeda = 0, lalu = awal; skor[n] = 0;
           (function main(t) {
             const k = Math.max(0, Math.min(3, (t - lalu) / 16.7)); lalu = t; jeda -= k;
             if (jeda <= 0) { jeda = 26; benda.push({ x: 30 + Math.random() * 240, y: -20, m: Math.random() < 0.75 }); }
-            g.fillStyle = "#38c8ff"; g.fillRect(0, 0, 300, 380);
+            const r = (w, x, y, a, b) => { g.fillStyle = w; g.fillRect(Math.round(x), Math.round(y), a, b); };
+            const emo = (e, x, y, u) => { g.font = u + "px serif"; g.textAlign = "center"; g.fillText(e, x, y); };
+            // langit, matahari, awan, burung
+            ["#8fdcff", "#b4e8ff", "#d6f3ff", "#ffe3f0"].forEach((w, i) => r(w, 0, i * 85, 300, 90));
+            r("#ffd60a", 244, 46, 34, 34); r("#fff3a8", 250, 52, 14, 14);
+            for (let i = 0; i < 4; i++) { const x = (t / (40 + i * 12) + i * 90) % 380 - 60, y = 40 + i * 42; r("#fff", x, y, 52, 14); r("#fff", x + 12, y - 9, 26, 9); }
+            for (let i = 0; i < 3; i++) { const x = 340 - (t / (14 + i * 5) + i * 140) % 400, y = 70 + i * 55, f = Math.floor(t / 150 + i) % 2 * 6; const w = ["#ff5fa8", "#9b5cff", "#ff9f1c"][i]; r(w, x, y, 14, 9); r(w, x - 6, y - 6, 8, 8); r("#2a1a3e", x - 4, y - 4, 2, 2); r("#ff9f1c", x - 10, y - 2, 4, 3); r("#fff", x + 4, y - 3 + f, 8, 4); }
+            // bendera, pohon, rumput, pagar
+            for (let i = 0; i < 12; i++) r(["#ff5fa8", "#ffd60a", "#7ef0b0", "#c58bff"][i % 4], i * 26 + 4, 34 + (i % 2) * 3, 16, 12);
+            [[6, "#00c46a"], [56, "#ff8fb3"], [214, "#ff8fb3"], [262, "#00c46a"]].forEach(([x, w]) => { r("#8a4b25", x + 12, 326, 8, 30); r(w, x, 298, 32, 30); r(w, x + 6, 290, 20, 8); r("#fff", x + 6, 304, 5, 5); });
+            r("#3ddc4f", 0, 352, 300, 10); r("#b8692e", 0, 362, 300, 18);
+            for (let x = 4; x < 300; x += 22) { r("#fffaf0", x, 342, 7, 18); r("#8a4b25", x + 4, 366 + x % 3 * 3, 6, 4); }
+            // penonton lompat-lompat
+            const lompat = Math.abs(Math.sin(t / 200)) * 10;
+            g.imageSmoothingEnabled = false;
+            g.drawImage(S.mpui, 8, 300 - lompat, 36, 40); g.drawImage(S[n === "fai" ? "caca" : "fai"], 256, 300 - lompat, 36, 40);
+            emo("📣", 52, 318 - lompat, 18); emo("💖", 250, 298 - lompat, 16);
+            // yang jatuh
             benda.forEach(o => {
               o.y += 4 * k;
-              if (!o.kena && o.y > 300 && o.y < 350 && Math.abs(o.x - px) < 38) { o.kena = 1; skor[n] = Math.max(0, skor[n] + (o.m ? 1 : -1)); bunyi(o.m ? 1046 : 120, 0.12); }
+              if (!o.kena && o.y > 300 && o.y < 350 && Math.abs(o.x - px) < 38) {
+                o.kena = 1; skor[n] = Math.max(0, skor[n] + (o.m ? 1 : -1)); bunyi(o.m ? 1046 : 120, 0.12);
+                pop.push({ x: o.x, y: 290, teks: o.m ? "+1 NYAM!" : "-1 AW!", u: 1 });
+              }
               if (o.kena) return;
-              if (o.m) { g.fillStyle = "#e89a2c"; g.beginPath(); g.arc(o.x, o.y, 20, Math.PI, 0); g.fill(); g.fillStyle = "#a85d14"; g.fillRect(o.x - 20, o.y, 40, 6); }
-              else { g.font = "32px serif"; g.textAlign = "center"; g.fillText("⏰", o.x, o.y); }
+              const x = Math.round(o.x), y = Math.round(o.y);
+              if (o.m) {
+                r("#2a1a3e", x - 12, y - 19, 24, 4); r("#2a1a3e", x - 20, y - 15, 40, 5); r("#2a1a3e", x - 25, y - 10, 50, 22);
+                r("#ffb03a", x - 12, y - 15, 24, 6); r("#ffb03a", x - 20, y - 10, 40, 6); r("#ffb03a", x - 22, y - 4, 44, 12);
+                r("#ffe08a", x - 14, y - 11, 10, 3); r("#a85d14", x - 22, y + 5, 44, 4);
+                r("#2a1a3e", x - 10, y - 4, 4, 5); r("#2a1a3e", x + 6, y - 4, 4, 5); r("#d4006a", x - 3, y + 1, 6, 3);
+                r("#ff7f9f", x - 17, y, 6, 3); r("#ff7f9f", x + 11, y, 6, 3);
+                if (Math.floor(t / 180) % 2) r("#fff", x + 22, y - 20, 5, 5);
+              } else {
+                r("#2a1a3e", x - 18, y - 20, 11, 9); r("#2a1a3e", x + 7, y - 20, 11, 9);
+                r("#2a1a3e", x - 17, y - 14, 34, 32); r("#ff3b3b", x - 14, y - 11, 28, 26); r("#fff", x - 10, y - 7, 20, 18);
+                r("#2a1a3e", x - 8, y - 4, 6, 3); r("#2a1a3e", x + 2, y - 4, 6, 3); r("#2a1a3e", x - 6, y, 3, 3); r("#2a1a3e", x + 3, y, 3, 3); r("#2a1a3e", x - 4, y + 6, 8, 3);
+              }
             });
             benda = benda.filter(o => !o.kena && o.y < 400);
-            g.imageSmoothingEnabled = false; g.drawImage(S[n], px - 30, 308, 60, 66);
+            // keranjang dan pemain
+            g.drawImage(S[n], px - 24, 312, 48, 52);
+            r("#2a1a3e", px - 36, 304, 72, 16); r("#ff8fb3", px - 33, 307, 66, 10);
+            for (let i = 0; i < 6; i++) r("#fff", px - 30 + i * 11, 309, 5, 6);
+            pop.forEach(q => { q.y -= k; q.u -= 0.025 * k; if (q.u > 0) { g.font = "bold 14px Silkscreen, monospace"; g.textAlign = "center"; g.fillStyle = "#d4006a"; g.fillText(q.teks, q.x, q.y); emo("✨", q.x + 40, q.y, 14); } });
+            pop = pop.filter(q => q.u > 0);
             const sisa = Math.ceil(12 - (t - awal) / 1000);
-            g.fillStyle = "#2a1a3e"; g.font = "bold 18px Silkscreen, monospace"; g.textAlign = "center"; g.fillText("Skor " + skor[n] + "  Waktu " + Math.max(0, sisa), 150, 26);
+            r("#2a1a3e", 36, 6, 228, 26); r("#fffaf0", 39, 9, 222, 20);
+            g.fillStyle = "#2a1a3e"; g.font = "bold 15px Silkscreen, monospace"; g.textAlign = "center"; g.fillText("Skor " + skor[n] + " ♥ Waktu " + Math.max(0, sisa), 150, 24);
             if (sisa > 0) return requestAnimationFrame(main);
             if (n === "fai") return giliran("caca");
             p.textContent = "Fai " + skor.fai + ", Chaca " + skor.caca;
