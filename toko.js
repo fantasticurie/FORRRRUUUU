@@ -158,7 +158,8 @@ function buatLatar() {
   LATAR.getContext("2d").drawImage(ren.domElement, 0, 0, 540, 960);
   ren.dispose(); ren.forceContextLoss();
   const gaya = document.createElement("style");
-  gaya.textContent = `#t-intro,#obrol,#izin,#adu,#chat,#latar,.pemandangan{background:url(${LATAR.toDataURL()}) center 55%/cover!important}
+  gaya.textContent = `#toko .judul{color:#fff;background:#d4006a;padding:14px 20px;border:5px solid #2a1a3e;box-shadow:inset 0 0 0 6px #ffd60a,10px 10px 0 rgba(42,26,62,.65);text-shadow:4px 4px 0 #2a1a3e,7px 7px 0 rgba(42,26,62,.4)}
+#t-intro,#obrol,#izin,#adu,#chat,#latar,.pemandangan{background:url(${LATAR.toDataURL()}) center 55%/cover!important}
 #t-intro .pohon,#t-intro .bukit,#t-intro .awan,#t-intro .blok,.pemandangan .pohon,#latar .awan,#latar .tanah{display:none}
 #adu p{background:#fffaf0;border:3px solid #2a1a3e;box-shadow:4px 4px 0 #2a1a3e;padding:8px}`;
   document.head.append(gaya);
@@ -303,25 +304,42 @@ function editor(d, foto, beres) {
   const tombol = (w, t, fn) => { const b = document.createElement("button"); b.textContent = t; b.onclick = () => { bunyi(660, 0.08); fn(); gambar(); }; d.querySelector(w).append(b); return b; };
   let bingkaiWarna = "#ff8fb3", saring = null;
   function susun(filter) {
-    y.fillStyle = bingkaiWarna; y.fillRect(0, 0, 540, 960);
-    y.fillStyle = "rgba(255,255,255,.28)";
-    for (let i = 0; i < 540; i += 30) for (let j = 0; j < 960; j += 30) if ((i + j) % 60 === 0) y.fillRect(i, j, 30, 30);
-    for (let i = 0; i < 9; i++) { y.fillStyle = i % 2 ? "#fff" : "#ffd60a"; y.fillRect(i * 60, 0, 60, 24); y.beginPath(); y.arc(i * 60 + 30, 24, 30, 0, Math.PI); y.fill(); }
-    y.textAlign = "center"; y.lineJoin = "round"; y.font = "bold 46px Silkscreen, monospace"; y.lineWidth = 10; y.strokeStyle = "#2a1a3e"; y.fillStyle = "#ffd60a";
-    y.fillStyle = "#2a1a3e"; y.fillRect(36, 44, 480, 56); y.fillStyle = "#d4006a"; y.fillRect(30, 38, 480, 56);
-    y.fillStyle = "#fff"; y.font = "bold 40px Silkscreen, monospace"; y.fillText("CHACA’S MART", 270, 81, 450);
+    const r = (w, a, b, pw, ph) => { y.fillStyle = w; y.fillRect(a, b, pw, ph); };
+    const hati = (a, b, u, w) => [".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."].forEach((baris, i) => [...baris].forEach((p, j) => p === "#" && r(w, a + j * u, b + i * u, u, u)));
+    r(bingkaiWarna, 0, 0, 540, 960);
+    for (let i = 0; i < 540; i += 30) for (let j = 0; j < 960; j += 30) if ((i + j) % 60 === 0) r("rgba(255,255,255,.22)", i, j, 30, 30);
+    for (let j = 110; j < 850; j += 74) { hati(3, j, 4, "#fff"); hati(511, j + 36, 4, "#ffd60a"); }
+    // kanopi toko
+    for (let i = 0; i < 9; i++) { y.fillStyle = i % 2 ? "#fff" : "#ff2e63"; y.fillRect(i * 60, 0, 60, 20); y.beginPath(); y.arc(i * 60 + 30, 20, 30, 0, Math.PI); y.fill(); }
+    // papan nama timbul
+    r("rgba(42,26,62,.55)", 34, 42, 492, 62); r("#2a1a3e", 22, 30, 492, 62); r("#ffd60a", 28, 36, 480, 50); r("#d4006a", 34, 42, 468, 38);
+    y.textAlign = "center"; y.lineJoin = "miter"; y.font = "bold 40px Silkscreen, monospace";
+    y.fillStyle = "#2a1a3e"; y.fillText("CHACA’S MART", 273, 79, 440);
+    y.lineWidth = 7; y.strokeStyle = "#2a1a3e"; y.strokeText("CHACA’S MART", 268, 74, 440);
+    y.fillStyle = "#fff"; y.fillText("CHACA’S MART", 268, 74, 440);
     foto.forEach((h, n) => {
-      y.fillStyle = "#2a1a3e"; y.fillRect(38, 106 + n * 384, 476, 366); y.fillStyle = "#fff"; y.fillRect(32, 100 + n * 384, 476, 366); y.drawImage(h, 40, 108 + n * 384, 460, 345);
+      r("rgba(42,26,62,.55)", 42, 110 + n * 384, 476, 366); r("#2a1a3e", 28, 96 + n * 384, 484, 372); r("#fffaf0", 33, 101 + n * 384, 474, 362); r("#38c8ff", 37, 105 + n * 384, 466, 354); y.drawImage(h, 40, 108 + n * 384, 460, 345);
       if (!filter) return;
       const im = y.getImageData(40, 108 + n * 384, 460, 345), a = im.data;
       for (let i = 0; i < a.length; i += 4) { const [r, gg, b] = filter(a[i], a[i + 1], a[i + 2]); a[i] = r; a[i + 1] = gg; a[i + 2] = b; }
       y.putImageData(im, 40, 108 + n * 384);
     });
-    [[14, 96], [430, 480]].forEach(([a, b]) => { y.fillStyle = "rgba(56,200,255,.85)"; y.save(); y.translate(a + 48, b + 12); y.rotate(a < 100 ? -0.6 : 0.5); y.fillRect(-52, -13, 104, 26); y.restore(); });
-    y.fillStyle = "#2a1a3e"; y.fillRect(70, 874, 400, 74); y.fillStyle = "#fff"; y.font = "bold 34px Silkscreen, monospace"; y.fillText("BUKTI KETEMU", 270, 912);
-    y.fillStyle = "#ffd60a"; y.font = "bold 17px Silkscreen, monospace"; y.fillText("PHOTOBOOTH • " + new Date().toLocaleDateString("id-ID"), 270, 938);
     y.imageSmoothingEnabled = false;
-    y.drawImage(STIKER.mpui, 2, 872, 72, 67); y.drawImage(STIKER.bintang, 468, 890, 60, 52);
+    // balon kata, rumput, tanah
+    [["CHEESE!", 52, 420, "#ffd60a"], ["KANGEN LUNAS", 270, 804, "#7ef0b0"]].forEach(([t, a, b, w]) => {
+      y.font = "bold 20px Silkscreen, monospace"; const l = y.measureText(t).width + 24;
+      r("#2a1a3e", a + 5, b + 5, l, 36); r("#2a1a3e", a, b, l, 36); r(w, a + 3, b + 3, l - 6, 30);
+      y.fillStyle = "#2a1a3e"; y.textAlign = "left"; y.fillText(t, a + 12, b + 25);
+    });
+    y.textAlign = "center";
+    r("#3ddc4f", 0, 870, 540, 24); r("#b8692e", 0, 894, 540, 66);
+    for (let i = 0; i < 540; i += 24) { r("#2bb53c", i, 894, 12, 8); r("#8a4b25", i + 6, 916 + i % 3 * 12, 10, 8); }
+    r("#2a1a3e", 116, 880, 320, 70); r("#2a1a3e", 108, 872, 320, 70); r("#ff5fa8", 113, 877, 310, 60);
+    y.fillStyle = "#fff"; y.font = "bold 28px Silkscreen, monospace"; y.fillText("BUKTI KETEMU", 268, 907, 290);
+    y.font = "bold 15px Silkscreen, monospace"; y.fillText("FAI ♥ CHACA • " + new Date().toLocaleDateString("id-ID"), 268, 929, 290);
+    y.drawImage(S.fai, 10, 884, 60, 66); y.drawImage(S.caca, 470, 884, 60, 66);
+    y.drawImage(STIKER.mpui, 58, 896, 54, 50); y.drawImage(STIKER.bintang, 434, 902, 44, 38);
+    y.drawImage(STIKER.pita, 448, 90, 72, 46); y.drawImage(STIKER.mahkota, 14, 470, 68, 38); y.drawImage(STIKER.hati, 482, 438, 46, 46); y.drawImage(STIKER.bintang, 476, 820, 46, 40);
     y.imageSmoothingEnabled = true;
   }
   function gambar(polos) {
