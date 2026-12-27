@@ -55,7 +55,7 @@ function ketik(el, teksnya) {
 }
 
 let dipungut = 0, strip = null, topping = "", skor = 0, skorAdu = null;
-const P = {k:"#2a1a3e",r:"#ff3b3b",p:"#ff8fb3",s:"#ffd0aa",h:"#3b2216",b:"#2f6bff",y:"#ffd60a",w:"#fff",o:"#c58bff",l:"#ffd1e6",l:"#d3b3ff",q:"#ff5fa8"};
+const P = {k:"#2a1a3e",r:"#ff3b3b",p:"#ff8fb3",s:"#ffd0aa",h:"#3b2216",b:"#2f6bff",y:"#ffd60a",w:"#fff",o:"#6fd0ff",l:"#ffd1e6",l:"#bfe9ff",q:"#ff5fa8"};
 function sprite(rows) {
   const lebar = Math.max(...rows.map(r => r.length)), c = document.createElement("canvas");
   c.width = (lebar + 2) * 8; c.height = (rows.length + 2) * 8;
@@ -76,7 +76,7 @@ const gambarSprite = (n, w) => `<span style="display:inline-block;text-align:cen
 const kotakSvg = (w, x, y, a, b, c = "") => `<rect class="${c}" fill="${w}" x="${x}" y="${y}" width="${a}" height="${b}"/>`;
 const pohon = (pos, w, daun) => `<svg class="pohon" style="${pos}" width="${w}" viewBox="0 0 12 16">${kotakSvg("#8a4b25",5,9,2,7)}${kotakSvg(daun,2,2,8,8)}${kotakSvg(daun,0,4,12,4)}${kotakSvg(daun,4,0,4,2)}${kotakSvg("#ff5fa8",3,4,1,1)}${kotakSvg("#ffd60a",8,6,1,1)}</svg>`;
 const burung = (top, tunda, w) => `<svg class="burung" style="top:${top}%;animation-delay:-${tunda}s" width="34" viewBox="0 0 10 8" overflow="visible">${kotakSvg(w,2,3,5,4)}${kotakSvg(w,6,1,3,3)}${kotakSvg("#2a1a3e",7,2,1,1)}${kotakSvg("#ff9f1c",9,3,1,1)}${kotakSvg("#fff",3,4,3,2,"sayap")}</svg>`;
-const rame = () => pohon("left:2%", 70, "#00c46a") + pohon("left:20%", 44, "#ff8fb3") + pohon("right:3%", 76, "#ff8fb3") + pohon("right:23%", 46, "#00c46a") + burung(10, 0, "#ff5fa8") + burung(30, 3, "#c58bff") + burung(16, 6, "#ffd60a");
+const rame = () => pohon("left:2%", 70, "#00c46a") + pohon("left:20%", 44, "#ff8fb3") + pohon("right:3%", 76, "#ff8fb3") + pohon("right:23%", 46, "#00c46a") + burung(10, 0, "#ff5fa8") + burung(30, 3, "#6fd0ff") + burung(16, 6, "#ffd60a");
 const dunia = () => rame() + [0,1,2].map(i => `<i class="awan" style="top:${6+i*17}%;animation-duration:${14+i*6}s;animation-delay:-${i*7}s"></i>`).join("") + [8,76,86].map((l,i) => `<i class="blok" style="left:${l}%;top:${[18,12,58][i]}%">★</i>`).join("") + `<i class="bukit" style="left:-60px"></i><i class="bukit" style="right:-70px"></i>`;
 function gantiNama() {
   const w = document.createTreeWalker(document.body, 4); let n;
@@ -126,7 +126,7 @@ function jalan(d, selesaiJalan) {
   const car = (a, b, w) => { box(P.k,a-26,b+8,52,18); box(P.k,a-26,b+48,52,18); box(P.k,a-23,b-3,46,80); box(w,a-20,b,40,74); box("#bdf0ff",a-15,b+16,30,18); box(P.y,a-16,b+2,8,6); box(P.y,a+8,b+2,8,6); };
   const tulis = (t, a, b, u, w) => { x.font = `bold ${u}px Silkscreen, monospace`; x.textAlign = "center"; x.fillStyle = w; x.fillText(t, a, b); };
   const gedung = (a, b, w, i) => {
-    box(P.k,a,b,w,92); box(["#ff8fb3","#ffd60a","#9b5cff","#38c8ff","#ff9f1c"][i],a+2,b+2,w-4,88);
+    box(P.k,a,b,w,92); box(["#ff8fb3","#ffd60a","#2f9be8","#38c8ff","#ff9f1c"][i],a+2,b+2,w-4,88);
     for (let j = 0; j < 2; j++) for (let n = 8; n < w - 12; n += 22) box("#fff",a+n,b+10+j*22,12,13);
     for (let n = 2; n < w - 2; n += 8) box(n % 16 < 8 ? "#fff" : P.r,a+n,b+56,8,9);
     tulis(["KOPI","ROTI","FOTO","ES","BUNGA"][i],a+w/2,b+82,10,P.k);
@@ -150,7 +150,7 @@ function jalan(d, selesaiJalan) {
       });
       if (dist >= 100) { awal = 70 + lane * 60; benda = []; say("Sein kanan. Parkir pelan-pelan, Fai."); }
     } else if (p01 < 1) { p01 = Math.min(1, p01 + 0.008 * k); if ((p01 * 12 | 0) % 2) bunyi(700, 0.02); }
-    box("#d9d4e8",0,0,300,420); box("#575075",40,0,180,420);
+    box("#d9d4e8",0,0,300,420); box("#4f6473",40,0,180,420);
     for (let y = (dist * 40) % 60 - 60; y < 420; y += 60) { box("#fff",98,y,4,30); box("#fff",158,y,4,30); }
     const geser = dist * 14;
     for (let n = -1; n < 5; n++) {
@@ -158,7 +158,7 @@ function jalan(d, selesaiJalan) {
       gedung(0,y,36,i); if (dist < 90) gedung(228,y,72,(i + 2) % 5);
     }
     if (dist >= 90) {
-      box("#575075",220,190,80,80); tulis("P",284,264,18,"#fff");
+      box("#4f6473",220,190,80,80); tulis("P",284,264,18,"#fff");
       box(P.k,222,60,78,128); box("#fffaf0",225,63,75,122);
       for (let i = 0; i < 9; i++) box(i % 2 ? "#fff" : P.q,225 + i * 8.4,96,8.4,16);
       tulis("CHACA’S MART",262,86,8,P.k); box("#38c8ff",246,134,32,51); x.drawImage(S.caca,252,148,22,24);
@@ -287,7 +287,7 @@ function editor(d, foto, beres) {
   tombol(".u", "Miring ↻", () => { if (aktif) aktif.r = (aktif.r || 0) + Math.PI / 12; });
   tombol(".u", "Hapus", () => { benda = benda.filter(o => o !== aktif); aktif = null; });
   [["Asli", null], ["Permen", (r, g, b) => [r * 1.12 + 18, g, b * 1.1 + 16]], ["Senja", (r, g, b) => [r * 1.2 + 10, g, b * 0.75]], ["Hitam putih", (r, g, b) => { const v = r * 0.3 + g * 0.6 + b * 0.1 + 8; return [v, v, v]; }]].forEach(([n, fn]) => tombol(".f", n, () => { saring = fn; susun(fn); }));
-  [["Pink", "#ff8fb3"], ["Langit", "#38c8ff"], ["Ungu", "#9b5cff"], ["Malam", "#2a1a5e"]].forEach(([n, w]) => tombol(".f", "Bingkai " + n, () => { bingkaiWarna = w; susun(saring); }));
+  [["Pink", "#ff8fb3"], ["Langit", "#38c8ff"], ["Ungu", "#2f9be8"], ["Malam", "#1d3a5e"]].forEach(([n, w]) => tombol(".f", "Bingkai " + n, () => { bingkaiWarna = w; susun(saring); }));
   const titik = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) * 540 / r.width, (e.clientY - r.top) * 960 / r.height]; };
   c.onpointerdown = e => {
     const [px, py] = titik(e);
@@ -315,6 +315,9 @@ async function kartuStory(baris) {
   box("#38c8ff",0,0,1080,1920);
   [[30,300],[900,230],[870,1090],[20,1420]].forEach(([a,b]) => { box("#fff",a,b,160,44); box("#fff",a+36,b-32,86,34); });
   for (let i = 0; i < 1080; i += 60) { box("#3ddc4f",i,1840,60,30); box("#b8692e",i,1870,60,50); }
+  [[20,1700,"#00c46a"],[950,1690,"#ff8fb3"],[20,120,"#ff8fb3"],[960,110,"#00c46a"]].forEach(([a,b,w]) => { box("#8a4b25",a+40,b+90,28,60); box(P.k,a+2,b+2,104,96); box(w,a+8,b+8,92,84); box("#fff",a+22,b+24,14,14); box("#ffd60a",a+70,b+56,14,14); });
+  for (let i = 0; i < 26; i++) { const a = i % 2 ? 14 + (i * 7) % 40 : 1020 + (i * 11) % 36, b = 330 + i * 52; box(["#ff5fa8","#ffd60a","#fff","#3ddc4f"][i % 4],a,b,18,18); box(P.k,a+6,b+6,6,6); }
+  [[120,330],[890,520],[60,900]].forEach(([a,b]) => { box("#ff5fa8",a,b,34,22); box("#ff5fa8",a-12,b-12,16,16); box(P.k,a+22,b+4,6,6); box("#ff9f1c",a+34,b+8,12,8); });
   x.font = "bold 120px Silkscreen, monospace"; x.textAlign = "center"; x.lineJoin = "round"; x.lineWidth = 22; x.strokeStyle = P.k; x.strokeText("CHACA’S MART",540,160,980);
   text("CHACA’S MART",540,160,120,"#ffd60a",980);
   tile("#ff5fa8",190,200,700,62); text("WRAPPED FAI & CHACA",540,244,36,"#fff");
@@ -324,7 +327,7 @@ async function kartuStory(baris) {
   x.restore(); x.imageSmoothingEnabled = false;
   [["#ffd60a",troli.length,"barang dibawa"],["#ff8fb3",dipungut,"hati di jalan"],["#3ddc4f",kupon+"/4","kupon diklaim"],["#fffaf0",rahasia ? "KETEMU" : "NGUMPET","hati emas"]].forEach(([w,v,l],i) => { const b = 300 + i * 205; tile(w,600,b,400,180); text(String(v),800,b+95,68,P.k,360); text(l,800,b+145,28,P.k,360); });
   text("PENGHARGAAN HARI INI",540,1195,40,P.k);
-  [["#9b5cff","fai","Cowok Terganteng"],["#ff5fa8","caca","Kasir Tercantik"],["#ff9f1c","mpui","Manajer Ngemil"]].forEach(([w,n,l],i) => { const a = 80 + i * 315; tile(w,a,1220,290,240); x.drawImage(S[n],a+80,1240,130,140); text(l,a+145,1430,27,"#fff",260); });
+  [["#2f9be8","fai","Cowok Terganteng"],["#ff5fa8","caca","Kasir Tercantik"],["#ff9f1c","mpui","Manajer Ngemil"]].forEach(([w,n,l],i) => { const a = 80 + i * 315; tile(w,a,1220,290,240); x.drawImage(S[n],a+80,1240,130,140); text(l,a+145,1430,27,"#fff",260); });
   tile("#fffaf0",80,1490,920,330);
   x.fillStyle = "#e89a2c"; x.beginPath(); x.arc(200,1630,80,Math.PI,0); x.fill(); box("#a85d14",120,1630,160,22);
   [150,190,235].forEach((a,i) => box(i % 2 ? "#3ddc4f" : "#ffd60a",a,1590,18,18));
@@ -332,7 +335,7 @@ async function kartuStory(baris) {
   text("Kuis tentang Chaca: " + skor + "/3",630,1615,34,P.r,680);
   text(r ? "★".repeat(r.rating) + "☆".repeat(5 - r.rating) : "LOLOS UJI KANGEN",630,1680,44,P.r,680);
   text("“" + (r ? r.message : "Ketemu lagi, jangan cuma wacana").replace(/\s+/g, " ").slice(0, 70) + "”",630,1745,28,P.k,680);
-  if (skorAdu) text("Adu: Fai " + skorAdu.fai + ", Chaca " + skorAdu.caca,630,1795,28,"#9b5cff",680);
+  if (skorAdu) text("Adu: Fai " + skorAdu.fai + ", Chaca " + skorAdu.caca,630,1795,28,"#2f9be8",680);
   c.toBlob(async blob => {
     const file = new File([blob], "wrapped-chacas-mart.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -389,6 +392,14 @@ css.textContent = `
 #t-tanya::after{content:"";position:absolute;bottom:-26px;left:60%;border:12px solid transparent;border-top-color:#2c2825}
 #toko #t-go{padding:12px 18px;background:#34c77b;margin-top:8px}`;
 css.textContent += `
+#toko .kartu{border-top:22px solid #3ddc4f;box-shadow:inset 0 8px 0 #b8692e,inset 0 0 0 4px #bfe9ff,8px 8px 0 #2a1a3e}
+#obrol,#izin{background:linear-gradient(#8fdcff 0 72%,#3ddc4f 72% 78%,#b8692e 78%)!important}
+#latar{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:linear-gradient(#8fdcff,#d6f3ff 75%)}
+#latar .tanah{position:absolute;left:0;right:0;bottom:0;height:60px;background:repeating-linear-gradient(90deg,transparent 0 26px,#8a4b25 26px 34px) 0 30px/100% 10px no-repeat,linear-gradient(#3ddc4f 0 18px,#2bb53c 18px 24px,#b8692e 24px)}
+#latar .awan{position:absolute;left:-90px;width:70px;height:20px;background:#fff;box-shadow:16px -14px 0 -2px #fff,6px 6px 0 rgba(42,26,62,.15);animation:terbang 16s linear infinite}
+.pemandangan{position:relative;z-index:0;width:100%;height:120px;overflow:hidden;border:4px solid #2a1a3e;box-shadow:6px 6px 0 #2a1a3e;background:linear-gradient(#8fdcff 0 78%,#3ddc4f 78% 88%,#b8692e 88%);margin:0 0 16px;display:flex;align-items:flex-end;justify-content:center;gap:6px}
+.pemandangan .pohon{bottom:14px;z-index:0}
+.pemandangan .burung{z-index:0}
 body.lagi-main .page-wrap,body.lagi-main .sfx-bar,body.lagi-main .meadow-decor{visibility:hidden}
 .pohon,.burung{position:absolute;z-index:-1;shape-rendering:crispEdges}
 .pohon{bottom:23%}
@@ -484,7 +495,7 @@ function temaStruk() {
   const t = document.createElement("style");
   t.textContent = `
 .sfx-btn,.ctrl-btn{background:#ffd60a!important;border:3px solid #2a1a3e!important;box-shadow:inset 0 -4px 0 #e6a800,4px 4px 0 #2a1a3e!important;color:#2a1a3e!important;font-family:Silkscreen,monospace}
-.printer-body{background:#9b5cff;border:4px solid #2a1a3e;box-shadow:inset 0 5px 0 #c58bff,inset 0 -6px 0 #7a4bd1,6px 6px 0 #2a1a3e}
+.printer-body{background:#2f9be8;border:4px solid #2a1a3e;box-shadow:inset 0 5px 0 #6fd0ff,inset 0 -6px 0 #1f6fb2,6px 6px 0 #2a1a3e}
 .printer-brand,.printer-leds{color:#fff}
 .printer-wood-trim{border-color:#2a1a3e;background:repeating-linear-gradient(90deg,#ff5fa8 0 16px,#ffd60a 16px 32px)}
 .receipt-paper{border:4px solid #2a1a3e;border-bottom:0;box-shadow:8px 8px 0 #2a1a3e;color:#2a1a3e}
@@ -492,13 +503,19 @@ function temaStruk() {
 .store-title{font-size:26px;color:#ffd60a;text-shadow:2px 0 #2a1a3e,-2px 0 #2a1a3e,0 2px #2a1a3e,0 -2px #2a1a3e,0 5px #ff5fa8}
 .store-subtitle,.meta-key,.item-name,.section-title{color:#2a1a3e;font-weight:700}
 .meta-grid,.care-label,.jukebox-box,.review-box,.coupon-card,.scratch-wrap,.saved-slip,.route-badge{border:3px solid #2a1a3e!important;box-shadow:4px 4px 0 #2a1a3e!important;border-radius:0}
-.meta-grid{background:#fff3a8}.care-label{background:#d9f4ff}.jukebox-box{background:#ffd1e8}.review-box{background:#e6d4ff}
+.meta-grid{background:#fff3a8}.care-label{background:#d9f4ff}.jukebox-box{background:#ffd1e8}.review-box{background:#d9f4ff}
 .route-badge{background:#3ddc4f;color:#2a1a3e}
 .coupon-card{background:#d9ffdf}.coupon-card:nth-child(2n){background:#ffd1e8}
 .coupon-btn,.submit-ps-btn,.play-btn{background:#ff5fa8;border:3px solid #2a1a3e;box-shadow:inset 0 -4px 0 #d4006a,3px 3px 0 #2a1a3e}
 .scratch-wrap{background:#ffd60a}
 .pixel-divider{border-top:6px dotted #ff5fa8}
 .item-name{min-width:0;overflow-wrap:anywhere}
+.page-wrap{position:relative;z-index:1;padding-bottom:90px}
+.printer-body{background:#b8692e!important;border-top:16px solid #3ddc4f;box-shadow:inset 0 -6px 0 #8a4b25,8px 8px 0 #2a1a3e!important}
+.printer-wood-trim{background:repeating-linear-gradient(90deg,#8a4b25 0 16px,#d98a45 16px 32px)!important}
+.receipt-paper{box-shadow:10px 10px 0 #2a1a3e!important}
+.receipt-inner::before{background:repeating-linear-gradient(90deg,#3ddc4f 0 24px,#38c8ff 24px 48px)!important}
+.meta-grid{background:#fff3a8!important}.review-box{background:#d9f4ff!important}.care-label{background:#e2ffd9!important}
 body,.receipt-paper,button,textarea{font-family:Silkscreen,monospace!important}
 .item-row,.care-item,.coupon-desc,.reward-text,.ps-textarea{font-family:"JetBrains Mono",monospace!important}
 html,body{background:#ffd9ea!important}
@@ -506,6 +523,19 @@ html,body{background:#ffd9ea!important}
   document.head.append(t);
   const decor = document.querySelector(".meadow-decor");
   if (decor) decor.innerHTML = dunia().replace(/<i class="bukit"[^>]*><\/i>/g, "");
+  const latar = document.createElement("div");
+  latar.id = "latar";
+  latar.innerHTML = [8, 30, 55].map((y, i) => `<i class="awan" style="top:${y}%;animation-delay:-${i * 5}s"></i>`).join("") + `<div class="tanah"></div>`;
+  document.body.prepend(latar);
+  const wrap = document.querySelector(".page-wrap");
+  if (wrap) [true, false].forEach(atas => {
+    const p = document.createElement("div");
+    p.className = "pemandangan";
+    p.style.marginTop = atas ? "0" : "18px";
+    p.innerHTML = pohon("left:2%", 54, "#00c46a") + pohon("right:2%", 58, "#ff8fb3") + pohon("left:19%", 36, "#ff8fb3") + pohon("right:20%", 38, "#00c46a") + burung(8, 0, "#ff5fa8") + burung(24, 4, "#ffd60a") +
+      (atas ? gambarSprite("fai", 40) + gambarSprite("mpui", 46) + gambarSprite("caca", 40) : `<b style="align-self:center;background:#ffd60a;border:3px solid #2a1a3e;box-shadow:4px 4px 0 #2a1a3e;padding:8px;font:700 13px Silkscreen,monospace">🥟 makasih udah mampir 💖</b>`);
+    atas ? wrap.prepend(p) : wrap.append(p);
+  });
   const emblem = document.querySelector(".header-emblem");
   if (emblem) emblem.innerHTML = gambarSprite("fai", 46) + gambarSprite("mpui", 46) + gambarSprite("caca", 46);
   if (typeof initScratchCard !== "function") return;
@@ -518,7 +548,7 @@ html,body{background:#ffd9ea!important}
     scratchCanvas.width = w; scratchCanvas.height = h;
     sCtx.setTransform(1, 0, 0, 1, 0, 0);
     for (let y = 0; y < h; y += 18) for (let x = 0; x < w; x += 18) {
-      sCtx.fillStyle = ["#ff8fb3", "#c58bff", "#ff5fa8", "#9b5cff"][(x / 18 + y / 18 * 3) % 4];
+      sCtx.fillStyle = ["#ff8fb3", "#6fd0ff", "#ff5fa8", "#2f9be8"][(x / 18 + y / 18 * 3) % 4];
       sCtx.fillRect(x, y, 18, 18);
       sCtx.fillStyle = "rgba(255,255,255,.4)"; sCtx.fillRect(x + 2, y + 2, 12, 3);
     }
@@ -696,9 +726,9 @@ function mulai() {
     const p = new T.Mesh(new T.PlaneGeometry(w, 4), new T.MeshLambertMaterial({ map: (() => {
       const c = document.createElement("canvas"); c.width = c.height = 16;
       const g = c.getContext("2d");
-      g.fillStyle = "#b58cff"; g.fillRect(0, 0, 16, 16); g.fillStyle = "#c6a4ff"; g.fillRect(0, 0, 8, 16);
+      g.fillStyle = "#8fd3ff"; g.fillRect(0, 0, 16, 16); g.fillStyle = "#a6dcff"; g.fillRect(0, 0, 8, 16);
       g.fillStyle = "#ff8fb3"; [[2, 5, 1, 2], [3, 6, 2, 2], [5, 5, 1, 2], [4, 8, 1, 1]].forEach(r => g.fillRect(...r));
-      g.fillStyle = "#7a4bd1"; g.fillRect(0, 13, 16, 3);
+      g.fillStyle = "#1f6fb2"; g.fillRect(0, 13, 16, 3);
       const t = new T.CanvasTexture(c); t.magFilter = T.NearestFilter; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(w / 2, 2); return t;
     })() }));
     p.position.set(x, 2, z);
@@ -748,10 +778,10 @@ function mulai() {
     box(0.22, 0.06, 0.05, "#ff2e63", 0, 1.66, 0.34, g);
     [-0.24, 0.24].forEach(px => box(0.14, 0.09, 0.04, "#ff8fb3", px, 1.73, 0.34, g));
     if (hijab) {
-      box(0.86, 0.3, 0.82, "#c58bff", 0, 2.24, -0.02, g);
-      [-0.4, 0.4].forEach(px => box(0.14, 0.75, 0.74, "#c58bff", px, 1.79, 0, g));
-      box(0.86, 0.85, 0.16, "#c58bff", 0, 1.78, -0.38, g);
-      box(0.9, 0.3, 0.72, "#c58bff", 0, 1.39, 0.02, g);
+      box(0.86, 0.3, 0.82, "#6fd0ff", 0, 2.24, -0.02, g);
+      [-0.4, 0.4].forEach(px => box(0.14, 0.75, 0.74, "#6fd0ff", px, 1.79, 0, g));
+      box(0.86, 0.85, 0.16, "#6fd0ff", 0, 1.78, -0.38, g);
+      box(0.9, 0.3, 0.72, "#6fd0ff", 0, 1.39, 0.02, g);
       box(0.92, 0.34, 0.6, baju, 0, 0.66, 0, g);
       box(1.08, 0.3, 0.74, baju, 0, 0.36, 0, g);
       box(1.12, 0.09, 0.78, "#ffffff", 0, 0.19, 0, g);
@@ -790,15 +820,15 @@ function mulai() {
   bingkai(-6, -11.9, 0, "Kita, 0 KM", ["fai", "caca"], "#ff8fb3");
   bingkai(6, -11.9, 0, "Mpui si Manajer", ["mpui"], "#38c8ff");
   bingkai(-9.9, -5, Math.PI / 2, "Janji Martabak", ["caca", "mpui"], "#3ddc4f");
-  bingkai(-9.9, 3, Math.PI / 2, "Fai Ganteng", ["fai"], "#9b5cff");
+  bingkai(-9.9, 3, Math.PI / 2, "Fai Ganteng", ["fai"], "#2f9be8");
   bingkai(9.9, -5, -Math.PI / 2, "Chaca Cantik", ["caca"], "#38c8ff");
   bingkai(9.9, 1, -Math.PI / 2, "Tim Liburan", ["fai", "mpui", "caca"], "#ff9f1c");
   for (let i = -9; i <= 9; i++) box(0.5, 0.5, 0.08, ["#ff2e63", "#ffe600", "#00c46a"][(i + 9) % 3], i, 3.5, -11.9).rotation.z = Math.PI / 4;
   box(3.2, 1.1, 1.1, "#00c46a", 6.5, 0.55, 7); halang(6.5, 7, 3.2, 1.1);
   teks("KASIR CHACA ♥", 3.2, 0.6, 6.5, 3.2, 6.2, "#ff2e63");
-  box(2.6, 2.6, 0.3, "#9b5cff", -6.5, 1.3, 7.6); [-7.6, -5.4].forEach(px => box(0.4, 2.6, 1.2, "#ff2e63", px, 1.3, 7));
+  box(2.6, 2.6, 0.3, "#2f9be8", -6.5, 1.3, 7.6); [-7.6, -5.4].forEach(px => box(0.4, 2.6, 1.2, "#ff2e63", px, 1.3, 7));
   box(0.5, 0.4, 0.2, "#2c2825", -6.5, 1.7, 7.35); halang(-6.5, 7.2, 2.6, 1);
-  teks("PHOTOBOOTH", 3.2, 0.6, -6.5, 3.2, 6.8, "#9b5cff");
+  teks("PHOTOBOOTH", 3.2, 0.6, -6.5, 3.2, 6.8, "#2f9be8");
 
   const tekan = {};
   root.querySelectorAll("#t-pad button").forEach(btn => {
@@ -854,7 +884,7 @@ function mulai() {
   box(0.5, 0.5, 0.35, "#ff3d94", 0.85, 0.6, 0.1, aku.g);
   box(0.3, 0.06, 0.06, "#2c2825", 0.72, 0.95, 0.1, aku.g);
   // hiasan: bendera, pot bunga, balon, karpet hati
-  const PASTEL = ["#ff8fb3", "#ffd60a", "#7ef0b0", "#c58bff", "#38c8ff"];
+  const PASTEL = ["#ff8fb3", "#ffd60a", "#7ef0b0", "#6fd0ff", "#38c8ff"];
   for (let i = 0; i < 20; i++) {
     box(0.55, 0.4, 0.05, PASTEL[i % 5], -9.5 + i, 3.7 - (i % 2) * 0.12, -11.9);
     [-9.92, 9.92].forEach(x => box(0.05, 0.4, 0.55, PASTEL[(i + 2) % 5], x, 3.6 - (i % 2) * 0.12, -10 + i));
@@ -900,9 +930,9 @@ function mulai() {
             ["#8fdcff", "#b4e8ff", "#d6f3ff", "#ffe3f0"].forEach((w, i) => r(w, 0, i * 85, 300, 90));
             r("#ffd60a", 244, 46, 34, 34); r("#fff3a8", 250, 52, 14, 14);
             for (let i = 0; i < 4; i++) { const x = (t / (40 + i * 12) + i * 90) % 380 - 60, y = 40 + i * 42; r("#fff", x, y, 52, 14); r("#fff", x + 12, y - 9, 26, 9); }
-            for (let i = 0; i < 3; i++) { const x = 340 - (t / (14 + i * 5) + i * 140) % 400, y = 70 + i * 55, f = Math.floor(t / 150 + i) % 2 * 6; const w = ["#ff5fa8", "#9b5cff", "#ff9f1c"][i]; r(w, x, y, 14, 9); r(w, x - 6, y - 6, 8, 8); r("#2a1a3e", x - 4, y - 4, 2, 2); r("#ff9f1c", x - 10, y - 2, 4, 3); r("#fff", x + 4, y - 3 + f, 8, 4); }
+            for (let i = 0; i < 3; i++) { const x = 340 - (t / (14 + i * 5) + i * 140) % 400, y = 70 + i * 55, f = Math.floor(t / 150 + i) % 2 * 6; const w = ["#ff5fa8", "#2f9be8", "#ff9f1c"][i]; r(w, x, y, 14, 9); r(w, x - 6, y - 6, 8, 8); r("#2a1a3e", x - 4, y - 4, 2, 2); r("#ff9f1c", x - 10, y - 2, 4, 3); r("#fff", x + 4, y - 3 + f, 8, 4); }
             // bendera, pohon, rumput, pagar
-            for (let i = 0; i < 12; i++) r(["#ff5fa8", "#ffd60a", "#7ef0b0", "#c58bff"][i % 4], i * 26 + 4, 34 + (i % 2) * 3, 16, 12);
+            for (let i = 0; i < 12; i++) r(["#ff5fa8", "#ffd60a", "#7ef0b0", "#6fd0ff"][i % 4], i * 26 + 4, 34 + (i % 2) * 3, 16, 12);
             [[6, "#00c46a"], [56, "#ff8fb3"], [214, "#ff8fb3"], [262, "#00c46a"]].forEach(([x, w]) => { r("#8a4b25", x + 12, 326, 8, 30); r(w, x, 298, 32, 30); r(w, x + 6, 290, 20, 8); r("#fff", x + 6, 304, 5, 5); });
             r("#3ddc4f", 0, 352, 300, 10); r("#b8692e", 0, 362, 300, 18);
             for (let x = 4; x < 300; x += 22) { r("#fffaf0", x, 342, 7, 18); r("#8a4b25", x + 4, 366 + x % 3 * 3, 6, 4); }
